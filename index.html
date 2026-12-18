@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulateur de Moyenne — ESIEA 3A FISE (2026-2027)</title>
+  <meta name="description" content="Simulateur interactif de moyenne pour la 3e année FISE à l'ESIEA (Semestres S05 et S06, validation des blocs et crédits ECTS)." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E2A4A'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%2329ABE2' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='22' fill='%2329ABE2'%3E3A%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --esiea-blue: #29ABE2;
+      --esiea-blue-dark: #1A8BBF;
+      --esiea-navy: #1E2A4A;
+      --esiea-orange: #F59E0B;
+      --bg-page: #F4F7FA;
+      --bg-card: #FFFFFF;
+      --border-subtle: #E2E8F0;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --green: #10B981;
+      --green-bg: #ECFDF5;
+      --green-border: #A7F3D0;
+      --blue: #29ABE2;
+      --blue-bg: #E0F5FD;
+      --blue-border: #BAE6FD;
+      --orange: #F59E0B;
+      --orange-bg: #FFFBEB;
+      --orange-border: #FDE68A;
+      --red: #EF4444;
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --shadow-sm: 0 1px 3px rgba(30, 42, 74, 0.06);
+      --shadow-md: 0 4px 14px rgba(30, 42, 74, 0.08);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    /* Header */
+    .top-brand {
+      background: linear-gradient(135deg, var(--esiea-navy) 0%, #273963 60%, var(--esiea-blue-dark) 100%);
+      color: #FFFFFF;
+      padding: 20px 24px;
+    }
+
+    .top-brand-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      background: var(--esiea-blue);
+      color: #FFFFFF;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 1.1rem;
+      padding: 8px 14px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(41, 171, 226, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text p {
+      font-size: 0.85rem;
+      color: #CBD5E1;
+    }
+
+    .brand-rules-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #F8FAFC;
+    }
+
+    .brand-rules-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--esiea-orange);
+    }
+
+    /* Sticky Summary Bar */
+    .sticky-summary {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-md);
+      padding: 12px 24px 14px;
+    }
+
+    .view-switcher-bar {
+      max-width: 1180px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .view-switcher-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--esiea-navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .summary-inner.single-semester {
+      grid-template-columns: 1.5fr 1fr 1fr;
+    }
+
+    .stat-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .stat-card.clickable {
+      cursor: pointer;
+    }
+
+    .stat-card.clickable:hover {
+      border-color: var(--esiea-blue);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .stat-card.clickable:focus-visible {
+      outline: 2px solid var(--esiea-blue);
+      outline-offset: 2px;
+    }
+
+    .stat-card.primary {
+      background: #FFFFFF;
+      border-width: 2px;
+      padding: 12px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-main-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .global-grade {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .global-grade span.denom {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--esiea-navy);
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge.green { background: var(--green-bg); color: #065F46; border-color: var(--green-border); }
+    .badge.blue { background: var(--blue-bg); color: #0369A1; border-color: var(--blue-border); }
+    .badge.orange { background: var(--orange-bg); color: #92400E; border-color: var(--orange-border); }
+    .badge.red { background: var(--red-bg); color: #991B1B; border-color: var(--red-border); }
+    .badge.neutral { background: #F1F5F9; color: #334155; border-color: #CBD5E1; }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 22px auto 0;
+      padding: 0 24px;
+    }
+
+    /* Controls Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--esiea-navy);
+    }
+
+    .tab-btn.active {
+      background: var(--esiea-navy);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-view-indicator {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--esiea-navy);
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      border-radius: 9px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border-subtle);
+      background: #FFFFFF;
+      color: var(--esiea-navy);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 8px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--esiea-blue);
+      color: var(--esiea-blue-dark);
+      background: #F8FAFC;
+    }
+
+    .btn.danger:hover {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-bg);
+    }
+
+    /* Semester Section */
+    .semester-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .semester-wrapper + .semester-wrapper {
+      margin-top: 28px;
+    }
+
+    .semester-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--esiea-blue);
+    }
+
+    .semester-header h2 {
+      font-size: 1.2rem;
+      color: var(--esiea-navy);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .semester-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 18px;
+    }
+
+    /* UE Card */
+    .ue-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ue-card.has-eliminatory {
+      border-color: var(--red-border);
+    }
+
+    .ue-header {
+      padding: 14px 18px;
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ue-code {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--esiea-blue-dark);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .ue-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--esiea-navy);
+      margin-top: 2px;
+    }
+
+    .ue-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .ue-avg-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ue-ects {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .ue-avg {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--esiea-navy);
+    }
+
+    /* Module Rows */
+    .modules-list {
+      padding: 10px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .module-row {
+      padding: 10px 12px;
+      border: 1px solid #EEF2F6;
+      border-radius: var(--radius-md);
+      background: #FCFDFE;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .module-row.eliminatory {
+      border-color: var(--red-border);
+      background: #FFF8F8;
+    }
+
+    .module-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .module-info {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .module-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #E2E8F0;
+      color: var(--esiea-navy);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .module-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .module-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .coef-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--esiea-navy);
+      background: #EBF5FF;
+      border: 1px solid #BFDBFE;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .elim-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #991B1B;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .module-row.eliminatory .elim-tag {
+      display: inline-block;
+    }
+
+    .slider-controls {
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mod-avg-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .sub-sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sub-slider-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sub-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .mod-ratio-row {
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px dashed #E2E8F0;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mod-ratio-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .mod-ratio-tag.tp {
+      background: var(--orange-bg);
+      color: #92400E;
+      border: 1px solid var(--orange-border);
+    }
+
+    .mod-ratio-tag.exam {
+      background: var(--blue-bg);
+      color: #0369A1;
+      border: 1px solid var(--blue-border);
+    }
+
+    input[type="range"].mod-ratio-slider {
+      height: 6px;
+    }
+
+    input[type="range"].mod-ratio-slider::-webkit-slider-thumb {
+      width: 15px;
+      height: 15px;
+    }
+
+    input[type="range"].mod-ratio-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Custom Range Input */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      background: #E2E8F0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid var(--thumb-color, var(--esiea-blue));
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid var(--thumb-color, var(--esiea-blue));
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+    }
+
+    input[type="number"].grade-input {
+      width: 78px;
+      padding: 5px 8px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--esiea-navy);
+      background: #FFFFFF;
+    }
+
+    input[type="number"].grade-input:focus {
+      outline: none;
+      border-color: var(--esiea-blue);
+      box-shadow: 0 0 0 3px rgba(41, 171, 226, 0.18);
+    }
+
+    /* Zero-coef collapsible footer */
+    .zero-coef-details {
+      border-top: 1px dashed var(--border-subtle);
+      background: #F8FAFC;
+      padding: 8px 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .zero-coef-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .zero-coef-details ul {
+      margin-top: 6px;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .footer-note {
+      margin-top: 28px;
+      padding: 14px 18px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .summary-inner,
+      .summary-inner.single-semester {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .summary-inner.single-semester .stat-card.primary {
+        grid-column: 1 / -1;
+      }
+      .ue-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .sticky-summary {
+        padding: 12px 14px;
+      }
+      .container {
+        padding: 0 14px;
+      }
+      .summary-inner,
+      .summary-inner.single-semester {
+        grid-template-columns: 1fr;
+      }
+      .global-grade {
+        font-size: 1.6rem;
+      }
+      .sub-slider-row {
+        grid-template-columns: 95px 1fr 70px;
+        gap: 8px;
+      }
+      .sub-slider-row input[type="number"].grade-input {
+        width: 70px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-brand">
+    <div class="top-brand-inner">
+      <div class="brand-title">
+        <div class="brand-logo">ESIEA</div>
+        <div class="brand-text">
+          <h1>Simulateur de Moyenne — 3A FISE (2026-2027)</h1>
+          <p>Estimation interactive par sliders selon la maquette officielle S05 &amp; S06</p>
+        </div>
+      </div>
+      <div class="brand-rules-pill">
+        <span class="brand-rules-dot"></span>
+        <span>Validation bloc : Moyenne &ge; 10/20 &amp; aucun module &lt; 6/20</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="sticky-summary" aria-label="Récapitulatif des moyennes">
+    <div class="view-switcher-bar">
+      <span class="view-switcher-label">Période affichée :</span>
+      <div class="tabs" role="tablist" aria-label="Choix de la période">
+        <button class="tab-btn" data-view="S05" role="tab" aria-selected="false">S1 (S05)</button>
+        <button class="tab-btn" data-view="S06" role="tab" aria-selected="false">S2 (S06)</button>
+        <button class="tab-btn active" data-view="all" role="tab" aria-selected="true">S1 + S2</button>
+      </div>
+    </div>
+
+    <div class="summary-inner" id="summaryInner">
+      <div class="stat-card primary" id="globalCard">
+        <div class="stat-label" id="globalLabel">Moyenne Globale — S1 + S2 (S05 + S06)</div>
+        <div class="stat-main-row">
+          <div class="global-grade" id="globalGrade">10.00 <span class="denom">/ 20</span></div>
+          <span class="badge blue" id="globalStatusBadge">En cours</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="globalProgress"></div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Crédits ECTS validés</div>
+        <div class="stat-main-row">
+          <div class="stat-value" id="ectsValue">60 / 60</div>
+          <span class="badge green" id="ectsBadge">Complet</span>
+        </div>
+        <div class="stat-sub" id="ectsSub">S1 (S05) : 30/30 ECTS &bull; S2 (S06) : 30/30 ECTS</div>
+      </div>
+
+      <div class="stat-card clickable" id="s05Card" role="button" tabindex="0" title="Cliquer pour afficher uniquement S1 (S05)">
+        <div class="stat-label">S1 — Semestre 05 (30 ECTS)</div>
+        <div class="stat-main-row">
+          <div class="stat-value" id="s05AvgValue">10.00 / 20</div>
+          <span class="badge green" id="s05Badge">Validé</span>
+        </div>
+        <div class="stat-sub" id="s05Sub">4/4 blocs validés</div>
+      </div>
+
+      <div class="stat-card clickable" id="s06Card" role="button" tabindex="0" title="Cliquer pour afficher uniquement S2 (S06)">
+        <div class="stat-label">S2 — Semestre 06 (30 ECTS)</div>
+        <div class="stat-main-row">
+          <div class="stat-value" id="s06AvgValue">10.00 / 20</div>
+          <span class="badge green" id="s06Badge">Validé</span>
+        </div>
+        <div class="stat-sub" id="s06Sub">4/4 blocs validés</div>
+      </div>
+
+      <div class="stat-card" id="blocksCard" style="display: none;">
+        <div class="stat-label" id="blocksLabel">Blocs validés — S1 (S05)</div>
+        <div class="stat-main-row">
+          <div class="stat-value" id="blocksValue">4 / 4 blocs</div>
+          <span class="badge green" id="blocksBadge">Aucune éliminatoire</span>
+        </div>
+        <div class="stat-sub" id="blocksSub">Note min : 10.00 / 20</div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="toolbar-view-indicator" id="toolbarViewIndicator">Affichage : S1 + S2 — 60 ECTS</div>
+
+      <div class="quick-actions">
+        <button class="btn" id="btnSet10">Tout à 10</button>
+        <button class="btn" id="btnSet12">Tout à 12</button>
+        <button class="btn" id="btnSet15">Tout à 15</button>
+        <button class="btn danger" id="btnReset" title="Réinitialiser les notes de la période affichée à 10/20">Réinitialiser</button>
+      </div>
+    </div>
+
+    <div id="appContent"></div>
+
+    <footer class="footer-note">
+      <span>Les notes saisies sont enregistrées automatiquement dans votre navigateur (<code>localStorage</code>).</span>
+      <span>Règles ESIEA 3A : 30 ECTS/semestre, validation d'un bloc à &ge; 10/20 sans note &lt; 6/20.</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "esiea_3a_notes_v1";
+      const VIEW_STORAGE_KEY = "esiea_3a_view_v1";
+      const RATIO_STORAGE_KEY = "esiea_3a_exam_pct_v1";
+      const MODULE_RATIOS_STORAGE_KEY = "esiea_3a_mod_ratios_v1";
+      const ALLOWED_VIEWS = ["S05", "S06", "all"];
+      const DEFAULT_GRADE = 10.0;
+      const DEFAULT_EXAM_PCT = 70;
+
+      const CURRICULUM = [
+        {
+          id: "S05",
+          title: "Semestre 1 (S05)",
+          totalEcts: 30,
+          ues: [
+            {
+              code: "HUM3BS1",
+              name: "Culture de l'Ingénieur",
+              ects: 3.0,
+              modules: [
+                { id: "s05_lan3081an", code: "LAN3081AN", name: "Anglais", coef: 2.0 },
+                { id: "s05_hum_sprint", code: "TBD", name: "Sprint collaboratif", coef: 0.5 },
+                { id: "s05_tex3063", code: "TEX3063", name: "Projet Voltaire", coef: 0.5 }
+              ],
+              zeroCoefModules: [
+                { code: "LANXX83XX", name: "LV2 opt, FLE (Opt.)" },
+                { code: "ENT3115", name: "Cycle de conférences" },
+                { code: "LAN3083AN", name: "Anglais renforcé (Cond.)" }
+              ]
+            },
+            {
+              code: "MIF3BS1",
+              name: "Mathématiques et Informatique",
+              ects: 15.0,
+              modules: [
+                { id: "s05_inf3050", code: "INF3050", name: "Réseaux Informatiques", coef: 3.5, hasTp: true },
+                { id: "s05_inf3132", code: "INF3132", name: "Programmation orientée objet en Java", coef: 3.5, hasTp: true },
+                { id: "s05_inf3039", code: "INF3039", name: "Systèmes d'exploitation", coef: 2.0, hasTp: true },
+                { id: "s05_inf3031", code: "INF3031", name: "Bases de Données", coef: 2.5, hasTp: true },
+                { id: "s05_mat3055", code: "MAT3055", name: "Probabilités et statistiques", coef: 3.5 }
+              ],
+              zeroCoefModules: [
+                { code: "INF3036", name: "PASS informatique 3A (Cond.)" },
+                { code: "SYS3043", name: "PASS électronique 3A (Cond.)" }
+              ]
+            },
+            {
+              code: "SYS3BS1",
+              name: "Physique, Électronique et Systèmes",
+              ects: 7.0,
+              modules: [
+                { id: "s05_sys3045", code: "SYS3045", name: "Traitement numérique du signal et applications", coef: 4.0, hasTp: true },
+                { id: "s05_sys3041", code: "SYS3041", name: "Architecture d'un système à microprocesseur", coef: 3.0, hasTp: true }
+              ],
+              zeroCoefModules: []
+            },
+            {
+              code: "ES-PRO3BS1",
+              name: "Projets",
+              ects: 5.0,
+              modules: [
+                { id: "s05_plu3031", code: "PLU3031", name: "Challenges techniques 1", coef: 2.0 },
+                { id: "s05_plu3033", code: "PLU3033", name: "Design sprint 1", coef: 2.0 },
+                { id: "s05_pro_deploy", code: "TBD", name: "Déploiement d'applications", coef: 1.0 }
+              ],
+              zeroCoefModules: []
+            }
+          ]
+        },
+        {
+          id: "S06",
+          title: "Semestre 2 (S06)",
+          totalEcts: 30,
+          ues: [
+            {
+              code: "HUM3BS2",
+              name: "Formation Humaine",
+              ects: 5.0,
+              modules: [
+                { id: "s06_ent3112", code: "ENT3112", name: "Macro Économie et Économie Industrielle", coef: 1.0 },
+                { id: "s06_lan3082an", code: "LAN3082AN", name: "Anglais et TOEIC", coef: 2.0 },
+                { id: "s06_ent3114", code: "ENT3114", name: "Séminaire Projet professionnel", coef: 0.5 },
+                { id: "s06_ent3116", code: "ENT3116", name: "Introduction à l'éthique", coef: 1.0 },
+                { id: "s06_tex3069", code: "TEX3069", name: "Projet Voltaire", coef: 0.5 }
+              ],
+              zeroCoefModules: [
+                { code: "LANXX84XX", name: "LV2 opt, FLE (Opt.)" },
+                { code: "LAN3284AN", name: "Anglais renforcé (Cond.)" }
+              ]
+            },
+            {
+              code: "MIF3BS2",
+              name: "Informatique",
+              ects: 14.0,
+              modules: [
+                { id: "s06_inf3043", code: "INF3043", name: "Algorithmique, calculabilité et complexité", coef: 2.0 },
+                { id: "s06_inf3134", code: "INF3134", name: "Java & Outils pour le développement logiciel", coef: 3.0 },
+                { id: "s06_inf3040", code: "INF3040", name: "Administration systèmes et sécurité informatique", coef: 2.5 },
+                { id: "s06_inf3048", code: "INF3048", name: "Développement d'applications WEB", coef: 4.0 },
+                { id: "s06_inf3032", code: "INF3032", name: "Python outil de l'ingénieur", coef: 2.5 }
+              ],
+              zeroCoefModules: []
+            },
+            {
+              code: "SYS3BS2",
+              name: "Mathématiques, Physique et Systèmes",
+              ects: 7.0,
+              modules: [
+                { id: "s06_sys3046", code: "SYS3046", name: "Microcontrôleurs : périphériques et applications", coef: 3.0 },
+                { id: "s06_phy3024", code: "PHY3024", name: "Informatique quantique", coef: 1.0 },
+                { id: "s06_sys3032", code: "SYS3032", name: "Mécatronique", coef: 3.0 }
+              ],
+              zeroCoefModules: []
+            },
+            {
+              code: "ES-PRO3BS2",
+              name: "Projets",
+              ects: 4.0,
+              modules: [
+                { id: "s06_plu3034", code: "PLU3034", name: "Design sprint 2", coef: 2.0 },
+                { id: "s06_plu3032", code: "PLU3032", name: "Challenges techniques 2", coef: 2.0 }
+              ],
+              zeroCoefModules: []
+            }
+          ]
+        }
+      ];
+
+      function loadActiveView() {
+        try {
+          const saved = localStorage.getItem(VIEW_STORAGE_KEY);
+          if (saved && ALLOWED_VIEWS.includes(saved)) {
+            return saved;
+          }
+        } catch (err) {
+          console.warn("Impossible de charger la vue sauvegardée :", err);
+        }
+        return "all";
+      }
+
+      function saveActiveView(view) {
+        try {
+          localStorage.setItem(VIEW_STORAGE_KEY, view);
+        } catch (err) {
+          console.warn("Impossible de sauvegarder la vue :", err);
+        }
+      }
+
+      function clampPct(val) {
+        const num = parseInt(val, 10);
+        if (Number.isNaN(num)) return DEFAULT_EXAM_PCT;
+        return Math.max(0, Math.min(100, num));
+      }
+
+      function getTpModules() {
+        return getAllModules().filter((m) => m.hasTp);
+      }
+
+      function loadModuleExamPcts() {
+        let fallbackPct = DEFAULT_EXAM_PCT;
+        try {
+          const legacyRaw = localStorage.getItem(RATIO_STORAGE_KEY);
+          if (legacyRaw !== null) {
+            fallbackPct = clampPct(legacyRaw);
+          }
+        } catch (err) {
+          console.warn("Impossible de charger le ratio global hérité :", err);
+        }
+
+        const initial = {};
+        for (const mod of getTpModules()) {
+          initial[mod.id] = fallbackPct;
+        }
+
+        try {
+          const raw = localStorage.getItem(MODULE_RATIOS_STORAGE_KEY);
+          if (!raw) return initial;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            for (const mod of getTpModules()) {
+              if (mod.id in parsed) {
+                initial[mod.id] = clampPct(parsed[mod.id]);
+              }
+            }
+          }
+        } catch (err) {
+          console.warn("Impossible de charger les ratios par matière :", err);
+        }
+        return initial;
+      }
+
+      function saveModuleExamPcts() {
+        try {
+          localStorage.setItem(MODULE_RATIOS_STORAGE_KEY, JSON.stringify(moduleExamPcts));
+        } catch (err) {
+          console.warn("Impossible de sauvegarder les ratios par matière :", err);
+        }
+      }
+
+      function getModuleExamPct(mod) {
+        return moduleExamPcts[mod.id] ?? DEFAULT_EXAM_PCT;
+      }
+
+      let activeView = loadActiveView();
+      let moduleExamPcts = loadModuleExamPcts();
+      let grades = loadGrades();
+
+      function getAllModules() {
+        const list = [];
+        for (const sem of CURRICULUM) {
+          for (const ue of sem.ues) {
+            for (const mod of ue.modules) {
+              list.push(mod);
+            }
+          }
+        }
+        return list;
+      }
+
+      function clampGrade(val) {
+        const num = parseFloat(val);
+        if (Number.isNaN(num)) return DEFAULT_GRADE;
+        const clamped = Math.max(0, Math.min(20, num));
+        return Math.round(clamped * 100) / 100;
+      }
+
+      function loadGrades() {
+        const initial = {};
+        for (const mod of getAllModules()) {
+          if (mod.hasTp) {
+            initial[`${mod.id}_exam`] = DEFAULT_GRADE;
+            initial[`${mod.id}_tp`] = DEFAULT_GRADE;
+          } else {
+            initial[mod.id] = DEFAULT_GRADE;
+          }
+        }
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return initial;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            for (const mod of getAllModules()) {
+              if (mod.hasTp) {
+                const examKey = `${mod.id}_exam`;
+                const tpKey = `${mod.id}_tp`;
+                if (examKey in parsed) {
+                  initial[examKey] = clampGrade(parsed[examKey]);
+                } else if (mod.id in parsed) {
+                  initial[examKey] = clampGrade(parsed[mod.id]);
+                }
+                if (tpKey in parsed) {
+                  initial[tpKey] = clampGrade(parsed[tpKey]);
+                } else if (mod.id in parsed) {
+                  initial[tpKey] = clampGrade(parsed[mod.id]);
+                }
+              } else if (mod.id in parsed) {
+                initial[mod.id] = clampGrade(parsed[mod.id]);
+              }
+            }
+          }
+        } catch (err) {
+          console.warn("Impossible de charger les notes sauvegardées :", err);
+        }
+        return initial;
+      }
+
+      function getModuleGrade(mod) {
+        if (mod.hasTp) {
+          const pct = getModuleExamPct(mod);
+          const exam = grades[`${mod.id}_exam`] ?? DEFAULT_GRADE;
+          const tp = grades[`${mod.id}_tp`] ?? DEFAULT_GRADE;
+          return (pct / 100) * exam + ((100 - pct) / 100) * tp;
+        }
+        return grades[mod.id] ?? DEFAULT_GRADE;
+      }
+
+      function saveGrades() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(grades));
+        } catch (err) {
+          console.warn("Impossible de sauvegarder les notes :", err);
+        }
+      }
+
+      function getColorForGrade(grade) {
+        if (grade >= 12) return { key: "green", hex: "#10B981" };
+        if (grade >= 10) return { key: "blue", hex: "#29ABE2" };
+        if (grade >= 8) return { key: "orange", hex: "#F59E0B" };
+        return { key: "red", hex: "#EF4444" };
+      }
+
+      function getSliderColor(grade) {
+        if (grade < 6) return "#EF4444";
+        if (grade < 10) return "#F59E0B";
+        if (grade < 12) return "#29ABE2";
+        return "#10B981";
+      }
+
+      function styleSlider(rangeEl, value) {
+        const pct = (value / 20) * 100;
+        const color = getSliderColor(value);
+        rangeEl.style.setProperty("--thumb-color", color);
+        rangeEl.style.background = `linear-gradient(to right, ${color} 0%, ${color} ${pct}%, #E2E8F0 ${pct}%, #E2E8F0 100%)`;
+      }
+
+      function computeUeStats(ue) {
+        let weightedSum = 0;
+        let totalCoef = 0;
+        let hasEliminatory = false;
+
+        for (const mod of ue.modules) {
+          const g = getModuleGrade(mod);
+          if (g < 6) {
+            hasEliminatory = true;
+          }
+          weightedSum += g * mod.coef;
+          totalCoef += mod.coef;
+        }
+
+        const avg = totalCoef > 0 ? weightedSum / totalCoef : 0;
+        const validated = !hasEliminatory && avg >= 10;
+        const earnedEcts = validated ? ue.ects : 0;
+
+        return {
+          avg,
+          totalCoef,
+          hasEliminatory,
+          validated,
+          earnedEcts
+        };
+      }
+
+      function computeSemesterStats(sem) {
+        let weightedSum = 0;
+        let totalCoef = 0;
+        let earnedEcts = 0;
+        let validatedUes = 0;
+        let hasAnyEliminatory = false;
+        let minGrade = 20;
+
+        const ueResults = sem.ues.map((ue) => {
+          const stats = computeUeStats(ue);
+          for (const mod of ue.modules) {
+            const g = getModuleGrade(mod);
+            weightedSum += g * mod.coef;
+            totalCoef += mod.coef;
+            if (g < minGrade) minGrade = g;
+          }
+          earnedEcts += stats.earnedEcts;
+          if (stats.validated) validatedUes += 1;
+          if (stats.hasEliminatory) hasAnyEliminatory = true;
+          return { ue, stats };
+        });
+
+        const avg = totalCoef > 0 ? weightedSum / totalCoef : 0;
+        const validated = earnedEcts === sem.totalEcts;
+
+        return {
+          avg,
+          totalCoef,
+          earnedEcts,
+          totalEcts: sem.totalEcts,
+          validatedUes,
+          totalUes: sem.ues.length,
+          validated,
+          hasAnyEliminatory,
+          minGrade,
+          ueResults
+        };
+      }
+
+      function renderCurriculum() {
+        const container = document.getElementById("appContent");
+        container.innerHTML = "";
+
+        const visibleSemesters = activeView === "all"
+          ? CURRICULUM
+          : CURRICULUM.filter((s) => s.id === activeView);
+
+        for (const sem of visibleSemesters) {
+          const semSection = document.createElement("section");
+          semSection.className = "semester-wrapper";
+          semSection.dataset.semId = sem.id;
+
+          const header = document.createElement("div");
+          header.className = "semester-header";
+          header.innerHTML = `
+            <h2>${sem.title} <span class="badge neutral">${sem.totalEcts} ECTS</span></h2>
+            <div class="semester-meta">
+              <span class="badge blue" id="header-avg-${sem.id}">Moyenne : -- / 20</span>
+              <span class="badge green" id="header-ects-${sem.id}">-- / ${sem.totalEcts} ECTS</span>
+            </div>
+          `;
+          semSection.appendChild(header);
+
+          const grid = document.createElement("div");
+          grid.className = "ue-grid";
+
+          for (const ue of sem.ues) {
+            const card = document.createElement("article");
+            card.className = "ue-card";
+            card.id = `ue-card-${ue.code}`;
+
+            const ueHeader = document.createElement("div");
+            ueHeader.className = "ue-header";
+            ueHeader.innerHTML = `
+              <div>
+                <div class="ue-code">${ue.code}</div>
+                <div class="ue-title">${ue.name}</div>
+              </div>
+              <div class="ue-right">
+                <div class="ue-avg-row">
+                  <span class="ue-ects">${ue.ects.toFixed(1)} ECTS</span>
+                  <span class="ue-avg" id="ue-avg-${ue.code}">10.00 / 20</span>
+                </div>
+                <span class="badge green" id="ue-status-${ue.code}">Bloc validé</span>
+              </div>
+            `;
+            card.appendChild(ueHeader);
+
+            const modList = document.createElement("div");
+            modList.className = "modules-list";
+
+            function bindSliderRow(rangeInput, numInput, gradeKey) {
+              const initialVal = grades[gradeKey] ?? DEFAULT_GRADE;
+              styleSlider(rangeInput, initialVal);
+
+              rangeInput.addEventListener("input", (e) => {
+                const v = clampGrade(e.target.value);
+                grades[gradeKey] = v;
+                numInput.value = v.toFixed(2);
+                styleSlider(rangeInput, v);
+                saveGrades();
+                updateCalculations();
+              });
+
+              numInput.addEventListener("input", (e) => {
+                const raw = e.target.value;
+                if (raw === "") return;
+                const v = clampGrade(raw);
+                grades[gradeKey] = v;
+                rangeInput.value = v;
+                styleSlider(rangeInput, v);
+                saveGrades();
+                updateCalculations();
+              });
+
+              numInput.addEventListener("blur", (e) => {
+                const v = clampGrade(e.target.value);
+                grades[gradeKey] = v;
+                e.target.value = v.toFixed(2);
+                rangeInput.value = v;
+                styleSlider(rangeInput, v);
+                saveGrades();
+                updateCalculations();
+              });
+            }
+
+            for (const mod of ue.modules) {
+              const row = document.createElement("div");
+              row.className = "module-row";
+              row.id = `mod-row-${mod.id}`;
+
+              if (mod.hasTp) {
+                const examKey = `${mod.id}_exam`;
+                const tpKey = `${mod.id}_tp`;
+                const examVal = grades[examKey] ?? DEFAULT_GRADE;
+                const tpVal = grades[tpKey] ?? DEFAULT_GRADE;
+                const pct = getModuleExamPct(mod);
+                const tpPct = 100 - pct;
+                const modAvg = getModuleGrade(mod);
+
+                row.innerHTML = `
+                  <div class="module-top">
+                    <div class="module-info">
+                      <span class="module-code">${mod.code}</span>
+                      <span class="module-name">${mod.name}</span>
+                    </div>
+                    <div class="module-badges">
+                      <span class="elim-tag">Note éliminatoire (&lt; 6/20)</span>
+                      <span class="mod-avg-badge badge blue" id="mod-avg-${mod.id}">${modAvg.toFixed(2)} / 20</span>
+                      <span class="coef-badge">Coef ${mod.coef.toFixed(1)}</span>
+                    </div>
+                  </div>
+                  <div class="sub-sliders">
+                    <div class="sub-slider-row">
+                      <span class="sub-label" data-role="exam-label">Examen (${pct}%)</span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="20"
+                        step="0.25"
+                        value="${examVal}"
+                        aria-label="Note d'examen pour ${mod.name}"
+                        data-mod-range="${examKey}"
+                      />
+                      <input
+                        type="number"
+                        class="grade-input"
+                        min="0"
+                        max="20"
+                        step="0.25"
+                        value="${examVal.toFixed(2)}"
+                        aria-label="Saisie numérique d'examen pour ${mod.name}"
+                        data-mod-num="${examKey}"
+                      />
+                    </div>
+                    <div class="sub-slider-row">
+                      <span class="sub-label" data-role="tp-label">TP (${tpPct}%)</span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="20"
+                        step="0.25"
+                        value="${tpVal}"
+                        aria-label="Note de TP pour ${mod.name}"
+                        data-mod-range="${tpKey}"
+                      />
+                      <input
+                        type="number"
+                        class="grade-input"
+                        min="0"
+                        max="20"
+                        step="0.25"
+                        value="${tpVal.toFixed(2)}"
+                        aria-label="Saisie numérique de TP pour ${mod.name}"
+                        data-mod-num="${tpKey}"
+                      />
+                    </div>
+                    <div class="mod-ratio-row">
+                      <span class="mod-ratio-tag tp" data-role="mod-ratio-tp">TP ${tpPct}%</span>
+                      <input
+                        type="range"
+                        class="mod-ratio-slider"
+                        min="0"
+                        max="100"
+                        step="1"
+                        value="${pct}"
+                        aria-label="Ratio TP / Examen pour ${mod.name}"
+                        data-mod-ratio="${mod.id}"
+                      />
+                      <span class="mod-ratio-tag exam" data-role="mod-ratio-exam">Exam ${pct}%</span>
+                    </div>
+                  </div>
+                `;
+
+                bindSliderRow(
+                  row.querySelector(`[data-mod-range="${examKey}"]`),
+                  row.querySelector(`[data-mod-num="${examKey}"]`),
+                  examKey
+                );
+                bindSliderRow(
+                  row.querySelector(`[data-mod-range="${tpKey}"]`),
+                  row.querySelector(`[data-mod-num="${tpKey}"]`),
+                  tpKey
+                );
+
+                const modRatioSlider = row.querySelector(`[data-mod-ratio="${mod.id}"]`);
+                styleRatioSlider(modRatioSlider, pct);
+                modRatioSlider.addEventListener("input", (e) => {
+                  const nextPct = clampPct(e.target.value);
+                  moduleExamPcts[mod.id] = nextPct;
+                  syncModuleRatioUI(row, nextPct);
+                  saveModuleExamPcts();
+                  updateCalculations();
+                });
+              } else {
+                const currentVal = grades[mod.id] ?? DEFAULT_GRADE;
+                row.innerHTML = `
+                  <div class="module-top">
+                    <div class="module-info">
+                      <span class="module-code">${mod.code}</span>
+                      <span class="module-name">${mod.name}</span>
+                    </div>
+                    <div class="module-badges">
+                      <span class="elim-tag">Note éliminatoire (&lt; 6/20)</span>
+                      <span class="coef-badge">Coef ${mod.coef.toFixed(1)}</span>
+                    </div>
+                  </div>
+                  <div class="slider-controls">
+                    <input
+                      type="range"
+                      min="0"
+                      max="20"
+                      step="0.25"
+                      value="${currentVal}"
+                      aria-label="Note pour ${mod.name}"
+                      data-mod-range="${mod.id}"
+                    />
+                    <input
+                      type="number"
+                      class="grade-input"
+                      min="0"
+                      max="20"
+                      step="0.25"
+                      value="${currentVal.toFixed(2)}"
+                      aria-label="Saisie numérique pour ${mod.name}"
+                      data-mod-num="${mod.id}"
+                    />
+                  </div>
+                `;
+
+                bindSliderRow(
+                  row.querySelector(`[data-mod-range="${mod.id}"]`),
+                  row.querySelector(`[data-mod-num="${mod.id}"]`),
+                  mod.id
+                );
+              }
+
+              modList.appendChild(row);
+            }
+
+            card.appendChild(modList);
+
+            if (ue.zeroCoefModules && ue.zeroCoefModules.length > 0) {
+              const details = document.createElement("details");
+              details.className = "zero-coef-details";
+              const items = ue.zeroCoefModules
+                .map((z) => `<li><code>${z.code}</code> — ${z.name} (Coef 0.0)</li>`)
+                .join("");
+              details.innerHTML = `
+                <summary>Modules à coefficient 0.0 (${ue.zeroCoefModules.length}) — non comptés dans la moyenne</summary>
+                <ul>${items}</ul>
+              `;
+              card.appendChild(details);
+            }
+
+            grid.appendChild(card);
+          }
+
+          semSection.appendChild(grid);
+          container.appendChild(semSection);
+        }
+
+        updateCalculations();
+      }
+
+      function updateCalculations() {
+        const s05Stats = computeSemesterStats(CURRICULUM[0]);
+        const s06Stats = computeSemesterStats(CURRICULUM[1]);
+
+        const allStatsMap = { S05: s05Stats, S06: s06Stats };
+
+        // Update each rendered UE and module row
+        for (const sem of CURRICULUM) {
+          const semStats = allStatsMap[sem.id];
+
+          const headerAvg = document.getElementById(`header-avg-${sem.id}`);
+          const headerEcts = document.getElementById(`header-ects-${sem.id}`);
+          if (headerAvg) {
+            headerAvg.textContent = `Moyenne : ${semStats.avg.toFixed(2)} / 20`;
+          }
+          if (headerEcts) {
+            headerEcts.textContent = `${semStats.earnedEcts} / ${semStats.totalEcts} ECTS`;
+            headerEcts.className = `badge ${semStats.validated ? "green" : "orange"}`;
+          }
+
+          for (const { ue, stats } of semStats.ueResults) {
+            const cardEl = document.getElementById(`ue-card-${ue.code}`);
+            const avgEl = document.getElementById(`ue-avg-${ue.code}`);
+            const statusEl = document.getElementById(`ue-status-${ue.code}`);
+
+            if (cardEl && avgEl && statusEl) {
+              cardEl.classList.toggle("has-eliminatory", stats.hasEliminatory);
+              avgEl.textContent = `${stats.avg.toFixed(2)} / 20`;
+
+              if (stats.hasEliminatory) {
+                statusEl.textContent = "Note éliminatoire (< 6/20)";
+                statusEl.className = "badge red";
+              } else if (stats.avg < 10) {
+                statusEl.textContent = "Bloc non validé (< 10/20)";
+                statusEl.className = "badge orange";
+              } else {
+                statusEl.textContent = `Bloc validé (+${ue.ects.toFixed(1)} ECTS)`;
+                statusEl.className = "badge green";
+              }
+            }
+
+            for (const mod of ue.modules) {
+              const rowEl = document.getElementById(`mod-row-${mod.id}`);
+              const g = getModuleGrade(mod);
+              if (rowEl) {
+                rowEl.classList.toggle("eliminatory", g < 6);
+              }
+              if (mod.hasTp) {
+                const modAvgEl = document.getElementById(`mod-avg-${mod.id}`);
+                if (modAvgEl) {
+                  modAvgEl.textContent = `${g.toFixed(2)} / 20`;
+                  modAvgEl.className = `mod-avg-badge badge ${getColorForGrade(g).key}`;
+                }
+              }
+            }
+          }
+        }
+
+        // Compute active global view metrics
+        const globalAvg =
+          activeView === "S05"
+            ? s05Stats.avg
+            : activeView === "S06"
+              ? s06Stats.avg
+              : (s05Stats.avg * s05Stats.totalCoef + s06Stats.avg * s06Stats.totalCoef) /
+                (s05Stats.totalCoef + s06Stats.totalCoef);
+
+        const activeEarnedEcts =
+          activeView === "S05"
+            ? s05Stats.earnedEcts
+            : activeView === "S06"
+              ? s06Stats.earnedEcts
+              : s05Stats.earnedEcts + s06Stats.earnedEcts;
+
+        const activeTotalEcts =
+          activeView === "S05" ? 30 : activeView === "S06" ? 30 : 60;
+
+        const activeValidated = activeEarnedEcts === activeTotalEcts;
+
+        const globalLabel = document.getElementById("globalLabel");
+        globalLabel.textContent =
+          activeView === "S05"
+            ? "Moyenne Globale — S1 (S05)"
+            : activeView === "S06"
+              ? "Moyenne Globale — S2 (S06)"
+              : "Moyenne Globale — S1 + S2 (S05 + S06)";
+
+        const globalGradeEl = document.getElementById("globalGrade");
+        globalGradeEl.innerHTML = `${globalAvg.toFixed(2)} <span class="denom">/ 20</span>`;
+
+        const colorInfo = getColorForGrade(globalAvg);
+        const globalCard = document.getElementById("globalCard");
+        globalCard.style.borderColor = colorInfo.hex;
+
+        const progressEl = document.getElementById("globalProgress");
+        progressEl.style.width = `${Math.max(0, Math.min(100, (globalAvg / 20) * 100))}%`;
+        progressEl.style.backgroundColor = colorInfo.hex;
+
+        const statusBadge = document.getElementById("globalStatusBadge");
+        if (activeValidated) {
+          statusBadge.textContent = activeView === "all" ? "Année validée" : "Semestre validé";
+          statusBadge.className = "badge green";
+        } else {
+          statusBadge.textContent = activeView === "all" ? "Ajournement / Rattrapage" : "Semestre ajourné";
+          statusBadge.className = "badge red";
+        }
+
+        // Adapt sticky cards layout to single-semester vs full-year mode
+        const summaryInner = document.getElementById("summaryInner");
+        const s05Card = document.getElementById("s05Card");
+        const s06Card = document.getElementById("s06Card");
+        const blocksCard = document.getElementById("blocksCard");
+
+        // ECTS card
+        document.getElementById("ectsValue").textContent = `${activeEarnedEcts} / ${activeTotalEcts}`;
+        const ectsBadge = document.getElementById("ectsBadge");
+        ectsBadge.textContent = activeValidated ? "100% acquis" : "Incomplet";
+        ectsBadge.className = `badge ${activeValidated ? "green" : "orange"}`;
+
+        if (activeView === "all") {
+          summaryInner.classList.remove("single-semester");
+          s05Card.style.display = "";
+          s06Card.style.display = "";
+          blocksCard.style.display = "none";
+
+          document.getElementById("ectsSub").textContent =
+            `S1 (S05) : ${s05Stats.earnedEcts}/30 ECTS • S2 (S06) : ${s06Stats.earnedEcts}/30 ECTS`;
+
+          // S05 card
+          document.getElementById("s05AvgValue").textContent = `${s05Stats.avg.toFixed(2)} / 20`;
+          const s05Badge = document.getElementById("s05Badge");
+          s05Badge.textContent = s05Stats.validated ? "Validé" : "Ajourné";
+          s05Badge.className = `badge ${s05Stats.validated ? "green" : "red"}`;
+          document.getElementById("s05Sub").textContent =
+            `${s05Stats.validatedUes}/${s05Stats.totalUes} blocs validés • ${s05Stats.earnedEcts}/30 ECTS`;
+
+          // S06 card
+          document.getElementById("s06AvgValue").textContent = `${s06Stats.avg.toFixed(2)} / 20`;
+          const s06Badge = document.getElementById("s06Badge");
+          s06Badge.textContent = s06Stats.validated ? "Validé" : "Ajourné";
+          s06Badge.className = `badge ${s06Stats.validated ? "green" : "red"}`;
+          document.getElementById("s06Sub").textContent =
+            `${s06Stats.validatedUes}/${s06Stats.totalUes} blocs validés • ${s06Stats.earnedEcts}/30 ECTS`;
+        } else {
+          const semStats = activeView === "S05" ? s05Stats : s06Stats;
+          const semLabel = activeView === "S05" ? "S1 (S05)" : "S2 (S06)";
+
+          summaryInner.classList.add("single-semester");
+          s05Card.style.display = "none";
+          s06Card.style.display = "none";
+          blocksCard.style.display = "";
+
+          document.getElementById("ectsSub").textContent =
+            `${semLabel} : ${semStats.earnedEcts}/30 ECTS`;
+
+          document.getElementById("blocksLabel").textContent = `Blocs validés — ${semLabel}`;
+          document.getElementById("blocksValue").textContent =
+            `${semStats.validatedUes} / ${semStats.totalUes} blocs`;
+          const blocksBadge = document.getElementById("blocksBadge");
+          if (semStats.hasAnyEliminatory) {
+            blocksBadge.textContent = "Note < 6 détectée";
+            blocksBadge.className = "badge red";
+          } else {
+            blocksBadge.textContent = "Aucune éliminatoire";
+            blocksBadge.className = "badge green";
+          }
+          document.getElementById("blocksSub").textContent =
+            `Note min : ${semStats.minGrade.toFixed(2)} / 20`;
+        }
+      }
+
+      function setAllVisibleGrades(val) {
+        const targetSemesters = activeView === "all"
+          ? CURRICULUM
+          : CURRICULUM.filter((s) => s.id === activeView);
+
+        for (const sem of targetSemesters) {
+          for (const ue of sem.ues) {
+            for (const mod of ue.modules) {
+              if (mod.hasTp) {
+                grades[`${mod.id}_exam`] = val;
+                grades[`${mod.id}_tp`] = val;
+              } else {
+                grades[mod.id] = val;
+              }
+            }
+          }
+        }
+        saveGrades();
+        renderCurriculum();
+      }
+
+      function setActiveView(view) {
+        const nextView = ALLOWED_VIEWS.includes(view) ? view : "all";
+        activeView = nextView;
+        saveActiveView(nextView);
+
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          const isActive = btn.dataset.view === nextView;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+
+        const indicator = document.getElementById("toolbarViewIndicator");
+        if (indicator) {
+          indicator.textContent =
+            nextView === "S05"
+              ? "Affichage : S1 (S05) — 30 ECTS"
+              : nextView === "S06"
+                ? "Affichage : S2 (S06) — 30 ECTS"
+                : "Affichage : S1 + S2 — 60 ECTS";
+        }
+
+        renderCurriculum();
+      }
+
+      // Tabs events
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setActiveView(btn.dataset.view);
+        });
+      });
+
+      // Clickable semester cards in S1+S2 mode
+      [
+        { id: "s05Card", view: "S05" },
+        { id: "s06Card", view: "S06" }
+      ].forEach(({ id, view }) => {
+        const card = document.getElementById(id);
+        if (!card) return;
+        card.addEventListener("click", () => setActiveView(view));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setActiveView(view);
+          }
+        });
+      });
+
+      function styleRatioSlider(sliderEl, pct) {
+        if (!sliderEl) return;
+        sliderEl.style.setProperty("--thumb-color", "#29ABE2");
+        sliderEl.style.background = `linear-gradient(to right, #29ABE2 0%, #29ABE2 ${pct}%, #F59E0B ${pct}%, #F59E0B 100%)`;
+      }
+
+      function syncModuleRatioUI(rowEl, pct) {
+        if (!rowEl) return;
+        const tpPct = 100 - pct;
+        const examLabel = rowEl.querySelector('[data-role="exam-label"]');
+        const tpLabel = rowEl.querySelector('[data-role="tp-label"]');
+        const ratioTpTag = rowEl.querySelector('[data-role="mod-ratio-tp"]');
+        const ratioExamTag = rowEl.querySelector('[data-role="mod-ratio-exam"]');
+        const ratioSliderEl = rowEl.querySelector('[data-mod-ratio]');
+
+        if (examLabel) examLabel.textContent = `Examen (${pct}%)`;
+        if (tpLabel) tpLabel.textContent = `TP (${tpPct}%)`;
+        if (ratioTpTag) ratioTpTag.textContent = `TP ${tpPct}%`;
+        if (ratioExamTag) ratioExamTag.textContent = `Exam ${pct}%`;
+        if (ratioSliderEl) {
+          ratioSliderEl.value = pct;
+          styleRatioSlider(ratioSliderEl, pct);
+        }
+      }
+
+      // Quick actions
+      document.getElementById("btnSet10").addEventListener("click", () => setAllVisibleGrades(10));
+      document.getElementById("btnSet12").addEventListener("click", () => setAllVisibleGrades(12));
+      document.getElementById("btnSet15").addEventListener("click", () => setAllVisibleGrades(15));
+      document.getElementById("btnReset").addEventListener("click", () => setAllVisibleGrades(DEFAULT_GRADE));
+
+      // Initial render with restored view & ratios
+      setActiveView(activeView);
+    })();
+  </script>
+</body>
+</html>
