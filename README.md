@@ -4,7 +4,7 @@ Site web statique permettant d'estimer en temps réel ses moyennes par matière,
 
 ## Site en ligne
 
-Le lien GitHub Pages sera ajouté après le déploiement.
+Accéder au simulateur : https://marwane14.github.io/esiea-3a-moyenne/
 
 ## Fonctionnalités
 
