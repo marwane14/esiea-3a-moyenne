@@ -1,691 +1,1528 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Simulateur de Moyenne — ESIEA 3A FISE (2026-2027)</title>
   <meta name="description" content="Simulateur interactif de moyenne pour la 3e année FISE à l'ESIEA (Semestres S05 et S06, validation des blocs et crédits ECTS)." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E2A4A'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%2329ABE2' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='22' fill='%2329ABE2'%3E3A%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314213D'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%231FA2DC' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='22' fill='%231FA2DC'%3E3A%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("esiea_3a_theme_v1");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
-      --esiea-blue: #29ABE2;
-      --esiea-blue-dark: #1A8BBF;
-      --esiea-navy: #1E2A4A;
-      --esiea-orange: #F59E0B;
-      --bg-page: #F4F7FA;
+      color-scheme: light;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --esiea-navy: #14213D;
+      --esiea-blue: #1FA2DC;
+      --esiea-blue-dark: #0284C7;
+
+      --bg-canvas: #F5F7FB;
+      --bg-sidebar: #FFFFFF;
       --bg-card: #FFFFFF;
-      --border-subtle: #E2E8F0;
-      --text-main: #1E293B;
+      --bg-subtle: #F1F5F9;
+      --bg-hover: #F8FAFC;
+      --bg-drawer: #F8FAFC;
+      --bg-input: #FFFFFF;
+      --bg-mobile-bar: rgba(255, 255, 255, 0.92);
+
+      --border-hairline: #E5EAF1;
+      --border-strong: #CBD5E1;
+
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
       --text-muted: #64748B;
+      --text-subtle: #94A3B8;
+
       --green: #10B981;
+      --green-text: #047857;
       --green-bg: #ECFDF5;
       --green-border: #A7F3D0;
-      --blue: #29ABE2;
-      --blue-bg: #E0F5FD;
+
+      --blue: #1FA2DC;
+      --blue-text: #0369A1;
+      --blue-bg: #E0F2FE;
       --blue-border: #BAE6FD;
+
       --orange: #F59E0B;
+      --orange-text: #B45309;
       --orange-bg: #FFFBEB;
       --orange-border: #FDE68A;
+
       --red: #EF4444;
+      --red-text: #B91C1C;
       --red-bg: #FEF2F2;
       --red-border: #FECACA;
-      --shadow-sm: 0 1px 3px rgba(30, 42, 74, 0.06);
-      --shadow-md: 0 4px 14px rgba(30, 42, 74, 0.08);
-      --radius-lg: 14px;
-      --radius-md: 10px;
+
+      --track-bg: #E2E8F0;
+      --tick-color: rgba(15, 23, 42, 0.22);
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -12px rgba(15, 23, 42, 0.12);
+      --shadow-focus: 0 0 0 3px rgba(31, 162, 220, 0.22);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
     }
 
-    * {
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --esiea-navy: #E2E8F0;
+      --esiea-blue: #38BDF8;
+      --esiea-blue-dark: #7DD3FC;
+
+      --bg-canvas: #0B1120;
+      --bg-sidebar: #0F172A;
+      --bg-card: #131D31;
+      --bg-subtle: rgba(148, 163, 184, 0.12);
+      --bg-hover: rgba(148, 163, 184, 0.06);
+      --bg-drawer: rgba(15, 23, 42, 0.65);
+      --bg-input: #0F172A;
+      --bg-mobile-bar: rgba(15, 23, 42, 0.92);
+
+      --border-hairline: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-subtle: #64748B;
+
+      --green: #10B981;
+      --green-text: #6EE7B7;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(16, 185, 129, 0.3);
+
+      --blue: #38BDF8;
+      --blue-text: #7DD3FC;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --blue-border: rgba(56, 189, 248, 0.3);
+
+      --orange: #F59E0B;
+      --orange-text: #FCD34D;
+      --orange-bg: rgba(245, 158, 11, 0.14);
+      --orange-border: rgba(245, 158, 11, 0.3);
+
+      --red: #F87171;
+      --red-text: #FCA5A5;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --red-border: rgba(239, 68, 68, 0.36);
+
+      --track-bg: rgba(148, 163, 184, 0.18);
+      --tick-color: rgba(241, 245, 249, 0.25);
+
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 30px -16px rgba(0, 0, 0, 0.55);
+      --shadow-focus: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html.theme-switching *,
+    html.theme-switching *::before,
+    html.theme-switching *::after {
+      transition: none !important;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.5;
-      padding-bottom: 48px;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
     }
 
-    /* Header */
-    .top-brand {
-      background: linear-gradient(135deg, var(--esiea-navy) 0%, #273963 60%, var(--esiea-blue-dark) 100%);
-      color: #FFFFFF;
-      padding: 20px 24px;
+    button, input {
+      font-family: inherit;
     }
 
-    .top-brand-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    .tabular {
+      font-variant-numeric: tabular-nums;
     }
 
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    /* Color tone helpers */
+    .tone-green { color: var(--green-text); }
+    .tone-blue { color: var(--blue-text); }
+    .tone-orange { color: var(--orange-text); }
+    .tone-red { color: var(--red-text); }
 
-    .brand-logo {
-      background: var(--esiea-blue);
-      color: #FFFFFF;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      font-size: 1.1rem;
-      padding: 8px 14px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(41, 171, 226, 0.35);
-    }
-
-    .brand-text h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-text p {
-      font-size: 0.85rem;
-      color: #CBD5E1;
-    }
-
-    .brand-rules-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      color: #F8FAFC;
-    }
-
-    .brand-rules-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--esiea-orange);
-    }
-
-    /* Sticky Summary Bar */
-    .sticky-summary {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-md);
-      padding: 12px 24px 14px;
-    }
-
-    .view-switcher-bar {
-      max-width: 1180px;
-      margin: 0 auto 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .view-switcher-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--esiea-navy);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .summary-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.5fr repeat(3, 1fr);
-      gap: 14px;
-      align-items: stretch;
-    }
-
-    .summary-inner.single-semester {
-      grid-template-columns: 1.5fr 1fr 1fr;
-    }
-
-    .stat-card {
-      background: var(--bg-page);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-    }
-
-    .stat-card.clickable {
-      cursor: pointer;
-    }
-
-    .stat-card.clickable:hover {
-      border-color: var(--esiea-blue);
-      box-shadow: var(--shadow-sm);
-      transform: translateY(-1px);
-    }
-
-    .stat-card.clickable:focus-visible {
-      outline: 2px solid var(--esiea-blue);
-      outline-offset: 2px;
-    }
-
-    .stat-card.primary {
-      background: #FFFFFF;
-      border-width: 2px;
-      padding: 12px 16px;
-    }
-
-    .stat-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .stat-main-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .global-grade {
-      font-size: 1.9rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-    }
-
-    .global-grade span.denom {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #E2E8F0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 50%;
-      border-radius: 999px;
-      transition: width 0.2s ease, background-color 0.2s ease;
-    }
-
-    .stat-value {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--esiea-navy);
-    }
-
-    .stat-sub {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
+    /* Badges */
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
+      letter-spacing: 0.01em;
       border: 1px solid transparent;
       white-space: nowrap;
+      line-height: 1.3;
     }
 
-    .badge.green { background: var(--green-bg); color: #065F46; border-color: var(--green-border); }
-    .badge.blue { background: var(--blue-bg); color: #0369A1; border-color: var(--blue-border); }
-    .badge.orange { background: var(--orange-bg); color: #92400E; border-color: var(--orange-border); }
-    .badge.red { background: var(--red-bg); color: #991B1B; border-color: var(--red-border); }
-    .badge.neutral { background: #F1F5F9; color: #334155; border-color: #CBD5E1; }
+    .badge.green { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+    .badge.blue { background: var(--blue-bg); color: var(--blue-text); border-color: var(--blue-border); }
+    .badge.orange { background: var(--orange-bg); color: var(--orange-text); border-color: var(--orange-border); }
+    .badge.red { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+    .badge.neutral { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-hairline); }
 
-    /* Main Container */
-    .container {
-      max-width: 1180px;
-      margin: 22px auto 0;
-      padding: 0 24px;
+    /* Slim mobile sticky bar (hidden on desktop) */
+    .mobile-bar {
+      display: none;
     }
 
-    /* Controls Toolbar */
-    .toolbar {
+    /* App Shell */
+    .app-shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 324px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sticky Left Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-hairline);
+      padding: 16px 16px 16px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .sidebar > * {
+      flex-shrink: 0;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .brand-row {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 10px;
     }
 
-    .tabs {
+    .brand-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #14213D 0%, #1FA2DC 100%);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(31, 162, 220, 0.25);
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand-copy .brand-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-copy .brand-sub {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
       display: inline-flex;
-      background: #E2E8F0;
-      padding: 4px;
-      border-radius: 12px;
-      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
     }
 
-    .tab-btn {
+    .theme-toggle:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: none;
+      box-shadow: var(--shadow-focus);
+    }
+
+    .theme-toggle .icon-sun { display: none; }
+    .theme-toggle .icon-moon { display: block; }
+    [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+    [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+    /* Segmented period switcher */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 11px;
+      border: 1px solid var(--border-hairline);
+      gap: 2px;
+    }
+
+    .seg-btn {
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.9rem;
-      padding: 8px 16px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--esiea-navy);
-    }
-
-    .tab-btn.active {
-      background: var(--esiea-navy);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .toolbar-view-indicator {
-      font-size: 0.92rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: var(--esiea-navy);
-      background: #FFFFFF;
-      border: 1px solid var(--border-subtle);
-      padding: 8px 14px;
-      border-radius: 9px;
-      box-shadow: var(--shadow-sm);
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
     }
 
-    .quick-actions {
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    [data-theme="dark"] .seg-btn.active {
+      background: #1E293B;
+      color: #F8FAFC;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .seg-btn:focus-visible {
+      outline: none;
+      box-shadow: var(--shadow-focus);
+    }
+
+    /* Hero radial gauge card */
+    .gauge-card {
+      background: var(--bg-hover);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 12px 12px 11px;
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 7px;
+    }
+
+    .gauge-period-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-svg {
+      width: 112px;
+      height: 112px;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: var(--track-bg);
+      stroke-width: 10;
+    }
+
+    .gauge-progress {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.28s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .gauge-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .gauge-denom {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .gauge-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .delta-pill {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Compact KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-hover);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .kpi-val .kpi-denom {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kpi-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      overflow: hidden;
+      margin: 2px 0 1px;
+    }
+
+    .kpi-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.2s ease;
+    }
+
+    .kpi-sub {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Sidebar overview section */
+    .sidebar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-section-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .sem-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
-    .btn {
-      border: 1px solid var(--border-subtle);
-      background: #FFFFFF;
-      color: var(--esiea-navy);
-      font-weight: 600;
-      font-size: 0.82rem;
-      padding: 8px 13px;
-      border-radius: 9px;
+    .sem-pill {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-hover);
+      border-radius: 10px;
+      padding: 8px 10px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
     }
 
-    .btn:hover {
+    .sem-pill:hover {
       border-color: var(--esiea-blue);
-      color: var(--esiea-blue-dark);
-      background: #F8FAFC;
+      transform: translateY(-1px);
     }
 
-    .btn.danger:hover {
+    .sem-pill-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .sem-pill-avg {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .sem-pill-sub {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .ue-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ue-nav-item {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .ue-nav-item:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-hairline);
+    }
+
+    .ue-nav-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .ue-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .ue-nav-name {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ue-nav-avg {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .ue-nav-bar {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      overflow: hidden;
+    }
+
+    .ue-nav-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    /* Quick actions footer in sidebar */
+    .sidebar-actions {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quick-pills {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--esiea-blue);
+      color: var(--blue-text);
+      background: var(--blue-bg);
+    }
+
+    .pill-btn.danger:hover {
       border-color: var(--red);
-      color: var(--red);
+      color: var(--red-text);
       background: var(--red-bg);
     }
 
-    /* Semester Section */
+    /* Main Workspace */
+    .workspace {
+      padding: 28px 36px 56px;
+      min-width: 0;
+    }
+
+    .workspace-inner {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .workspace-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .workspace-title-group h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .workspace-subtitle {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .rule-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orange);
+      display: inline-block;
+    }
+
+    .workspace-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .ghost-btn:hover {
+      border-color: var(--esiea-blue);
+      color: var(--blue-text);
+      background: var(--blue-bg);
+    }
+
+    .ghost-btn svg {
+      transition: transform 0.2s ease;
+    }
+
+    .ghost-btn.is-expanded svg {
+      transform: rotate(180deg);
+    }
+
+    /* Semester blocks */
     .semester-wrapper {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .semester-wrapper + .semester-wrapper {
-      margin-top: 28px;
+      margin-top: 34px;
     }
 
-    .semester-header {
+    .semester-heading {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--esiea-blue);
+      padding: 0 2px;
     }
 
-    .semester-header h2 {
-      font-size: 1.2rem;
-      color: var(--esiea-navy);
+    .semester-heading h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .semester-meta {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .ue-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
-      gap: 18px;
+    .ue-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
     /* UE Card */
     .ue-card {
       background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-hairline);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-card);
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      scroll-margin-top: 24px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .ue-card.has-eliminatory {
       border-color: var(--red-border);
     }
 
+    .ue-card.is-highlighted {
+      animation: cardPulse 1.15s ease;
+    }
+
+    @keyframes cardPulse {
+      0% { box-shadow: var(--shadow-card), 0 0 0 0 rgba(31, 162, 220, 0.45); border-color: var(--esiea-blue); }
+      50% { box-shadow: var(--shadow-card), 0 0 0 6px rgba(31, 162, 220, 0.14); border-color: var(--esiea-blue); }
+      100% { box-shadow: var(--shadow-card); }
+    }
+
     .ue-header {
-      padding: 14px 18px;
-      background: #F8FAFC;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .ue-code {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--esiea-blue-dark);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .ue-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--esiea-navy);
-      margin-top: 2px;
-    }
-
-    .ue-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .ue-avg-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ue-ects {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .ue-avg {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--esiea-navy);
-    }
-
-    /* Module Rows */
-    .modules-list {
-      padding: 10px 18px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      flex: 1;
-    }
-
-    .module-row {
-      padding: 10px 12px;
-      border: 1px solid #EEF2F6;
-      border-radius: var(--radius-md);
-      background: #FCFDFE;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .module-row.eliminatory {
-      border-color: var(--red-border);
-      background: #FFF8F8;
-    }
-
-    .module-top {
+      position: relative;
+      padding: 16px 22px 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
+      gap: 16px;
+      background: var(--bg-hover);
+      border-bottom: 1px solid var(--border-hairline);
     }
 
-    .module-info {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 7px;
+    .ue-header-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3px;
+      background: var(--track-bg);
+      overflow: hidden;
+    }
+
+    .ue-header-progress-fill {
+      height: 100%;
+      width: 50%;
+      transition: width 0.24s ease, background-color 0.2s ease;
+    }
+
+    .ue-header-left {
       min-width: 0;
     }
 
-    .module-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.74rem;
-      font-weight: 700;
-      background: #E2E8F0;
-      color: var(--esiea-navy);
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-
-    .module-name {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .module-badges {
+    .ue-code-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ue-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--blue-text);
+      letter-spacing: 0.02em;
+    }
+
+    .ue-ects-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .ue-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .ue-header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
       flex-shrink: 0;
     }
 
-    .coef-badge {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--esiea-navy);
-      background: #EBF5FF;
-      border: 1px solid #BFDBFE;
-      padding: 2px 8px;
-      border-radius: 999px;
+    .ue-avg-display {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .ue-avg-display .denom {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Modules list: clean hairline rows */
+    .modules-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .module-row {
+      position: relative;
+      padding: 15px 22px 13px;
+      border-bottom: 1px solid var(--border-hairline);
+      transition: background-color 0.14s ease;
+    }
+
+    .module-row:last-child {
+      border-bottom: none;
+    }
+
+    .module-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .module-row.eliminatory {
+      background: var(--red-bg);
+    }
+
+    .module-row.has-tp .module-main {
+      cursor: pointer;
+    }
+
+    .module-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .module-identity {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .module-name {
+      font-size: 1.01rem;
+      font-weight: 650;
+      letter-spacing: -0.012em;
+      color: var(--text-primary);
+      line-height: 1.32;
+    }
+
+    .module-meta-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .module-code {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .meta-sep {
+      color: var(--text-subtle);
+      user-select: none;
+    }
+
+    .module-coef {
+      font-weight: 600;
+      color: var(--text-secondary);
     }
 
     .elim-tag {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #991B1B;
-      background: var(--red-bg);
-      border: 1px solid var(--red-border);
-      padding: 2px 7px;
-      border-radius: 999px;
       display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
     }
 
     .module-row.eliminatory .elim-tag {
-      display: inline-block;
+      display: inline-flex;
     }
 
-    .slider-controls {
+    /* Clickable Exam/TP breakdown pill */
+    .tp-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .tp-toggle-pill:hover {
+      border-color: var(--esiea-blue);
+      color: var(--blue-text);
+      background: var(--blue-bg);
+    }
+
+    .tp-toggle-pill[aria-expanded="true"] {
+      border-color: var(--esiea-blue);
+      color: var(--blue-text);
+      background: var(--blue-bg);
+    }
+
+    .tp-toggle-pill svg {
+      transition: transform 0.2s ease;
+    }
+
+    .tp-toggle-pill[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    /* Right side: Hero grade + steppers / chevron */
+    .module-grade-zone {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      opacity: 0;
+      transform: translateX(4px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .module-row:hover .stepper-group,
+    .module-row:focus-within .stepper-group {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .step-btn:hover {
+      border-color: var(--esiea-blue);
+      background: var(--blue-bg);
+      color: var(--blue-text);
+    }
+
+    .step-btn:focus-visible {
+      outline: none;
+      box-shadow: var(--shadow-focus);
+    }
+
+    .grade-display-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+    }
+
+    input[type="number"].grade-hero-input {
+      width: 86px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 1.56rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      text-align: right;
+      padding: 3px 6px;
+      border-radius: 9px;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+      appearance: textfield;
+      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+      cursor: text;
+    }
+
+    input[type="number"].grade-hero-input::-webkit-outer-spin-button,
+    input[type="number"].grade-hero-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .module-row:hover input[type="number"].grade-hero-input {
+      background: var(--bg-subtle);
+      border-color: var(--border-hairline);
+    }
+
+    input[type="number"].grade-hero-input:focus {
+      outline: none;
+      background: var(--bg-input);
+      border-color: var(--esiea-blue);
+      box-shadow: var(--shadow-focus);
+    }
+
+    .grade-hero-static {
+      font-size: 1.56rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      padding: 3px 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grade-denom {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+      user-select: none;
+    }
+
+    .chevron-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .module-row:hover .chevron-btn,
+    .chevron-btn[aria-expanded="true"] {
+      background: var(--bg-subtle);
+      border-color: var(--border-hairline);
+      color: var(--text-primary);
+    }
+
+    .chevron-btn svg {
+      transition: transform 0.2s ease;
+    }
+
+    .chevron-btn[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    /* Recessed Secondary Slider Track (Simple Modules) */
+    .secondary-track-wrap {
+      position: relative;
+      margin-top: 10px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      opacity: 0.42;
+      transition: opacity 0.18s ease;
+    }
+
+    .module-row:hover .secondary-track-wrap,
+    .module-row:focus-within .secondary-track-wrap,
+    .module-row:active .secondary-track-wrap {
+      opacity: 1;
+    }
+
+    .track-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .track-tick {
+      position: absolute;
+      top: 50%;
+      width: 1.5px;
+      height: 8px;
+      transform: translate(-50%, -50%);
+      background: var(--tick-color);
+      border-radius: 1px;
+    }
+
+    .track-tick.tick-6 { left: 30%; }
+    .track-tick.tick-10 { left: 50%; }
+
+    .module-row:hover .track-tick.tick-6::after,
+    .module-row:focus-within .track-tick.tick-6::after,
+    .module-row:hover .track-tick.tick-10::after,
+    .module-row:focus-within .track-tick.tick-10::after {
+      content: attr(data-label);
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"].ghost-slider {
+      position: relative;
+      z-index: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      background: var(--track-bg);
+      transition: height 0.15s ease;
+    }
+
+    .module-row:hover input[type="range"].ghost-slider,
+    .module-row:focus-within input[type="range"].ghost-slider {
+      height: 5px;
+    }
+
+    input[type="range"].ghost-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2.5px solid var(--thumb-color, var(--esiea-blue));
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .module-row:hover input[type="range"].ghost-slider::-webkit-slider-thumb,
+    .module-row:focus-within input[type="range"].ghost-slider::-webkit-slider-thumb,
+    input[type="range"].ghost-slider:focus-visible::-webkit-slider-thumb,
+    input[type="range"].ghost-slider:active::-webkit-slider-thumb {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    input[type="range"].ghost-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2.5px solid var(--thumb-color, var(--esiea-blue));
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .module-row:hover input[type="range"].ghost-slider::-moz-range-thumb,
+    .module-row:focus-within input[type="range"].ghost-slider::-moz-range-thumb,
+    input[type="range"].ghost-slider:focus-visible::-moz-range-thumb,
+    input[type="range"].ghost-slider:active::-moz-range-thumb {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Static subtle progress bar for collapsed Exam/TP row */
+    .tp-resting-bar {
+      position: relative;
+      margin-top: 12px;
+      margin-bottom: 2px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      opacity: 0.45;
+      transition: opacity 0.18s ease;
+      overflow: hidden;
+    }
+
+    .module-row:hover .tp-resting-bar {
+      opacity: 0.9;
+    }
+
+    .tp-resting-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.22s ease, background-color 0.2s ease;
+    }
+
+    /* Expandable Exam/TP Drawer */
+    .tp-drawer {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 16px;
+      background: var(--bg-drawer);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .module-row.is-open .tp-drawer {
+      display: flex;
+    }
+
+    .module-row.is-open .tp-resting-bar {
+      display: none;
+    }
+
+    .drawer-row {
       display: grid;
-      grid-template-columns: 1fr 78px;
+      grid-template-columns: 112px 1fr 74px;
       align-items: center;
       gap: 12px;
     }
 
-    .mod-avg-badge {
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .sub-sliders {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .sub-slider-row {
-      display: grid;
-      grid-template-columns: 112px 1fr 78px;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .sub-label {
+    .drawer-label {
       font-size: 0.78rem;
       font-weight: 700;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       white-space: nowrap;
     }
 
-    .mod-ratio-row {
-      margin-top: 2px;
-      padding-top: 8px;
-      border-top: 1px dashed #E2E8F0;
+    input[type="range"].drawer-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      background: var(--track-bg);
+    }
+
+    input[type="range"].drawer-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2.5px solid var(--thumb-color, var(--esiea-blue));
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.24);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].drawer-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].drawer-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2.5px solid var(--thumb-color, var(--esiea-blue));
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.24);
+      cursor: pointer;
+    }
+
+    input[type="number"].drawer-num {
+      width: 74px;
+      padding: 5px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    input[type="number"].drawer-num::-webkit-outer-spin-button,
+    input[type="number"].drawer-num::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"].drawer-num:focus {
+      outline: none;
+      border-color: var(--esiea-blue);
+      box-shadow: var(--shadow-focus);
+    }
+
+    .ratio-panel {
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ratio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ratio-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .ratio-presets {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--esiea-blue);
+      color: var(--blue-text);
+    }
+
+    .preset-chip.active {
+      border-color: var(--esiea-blue);
+      background: var(--blue-bg);
+      color: var(--blue-text);
+    }
+
+    /* Aligned ratio slider: Exam (blue) LEFT -> TP (orange) RIGHT */
+    .ratio-slider-row {
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: 78px 1fr 78px;
       align-items: center;
       gap: 10px;
     }
 
-    .mod-ratio-tag {
+    .ratio-tag {
       font-size: 0.72rem;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
+      text-align: center;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    .mod-ratio-tag.tp {
-      background: var(--orange-bg);
-      color: #92400E;
-      border: 1px solid var(--orange-border);
-    }
-
-    .mod-ratio-tag.exam {
+    .ratio-tag.exam {
       background: var(--blue-bg);
-      color: #0369A1;
+      color: var(--blue-text);
       border: 1px solid var(--blue-border);
     }
 
-    input[type="range"].mod-ratio-slider {
-      height: 6px;
+    .ratio-tag.tp {
+      background: var(--orange-bg);
+      color: var(--orange-text);
+      border: 1px solid var(--orange-border);
     }
 
-    input[type="range"].mod-ratio-slider::-webkit-slider-thumb {
-      width: 15px;
-      height: 15px;
-    }
-
-    input[type="range"].mod-ratio-slider::-moz-range-thumb {
-      width: 15px;
-      height: 15px;
-    }
-
-    /* Custom Range Input */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      outline: none;
-      cursor: pointer;
-      background: #E2E8F0;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 19px;
-      height: 19px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      border: 3px solid var(--thumb-color, var(--esiea-blue));
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
-      cursor: pointer;
-      transition: transform 0.1s ease;
-    }
-
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
-    }
-
-    input[type="range"]::-moz-range-thumb {
-      width: 19px;
-      height: 19px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      border: 3px solid var(--thumb-color, var(--esiea-blue));
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
-      cursor: pointer;
-    }
-
-    input[type="number"].grade-input {
-      width: 78px;
-      padding: 5px 8px;
-      border: 1px solid #CBD5E1;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      text-align: center;
-      color: var(--esiea-navy);
-      background: #FFFFFF;
-    }
-
-    input[type="number"].grade-input:focus {
-      outline: none;
-      border-color: var(--esiea-blue);
-      box-shadow: 0 0 0 3px rgba(41, 171, 226, 0.18);
-    }
-
-    /* Zero-coef collapsible footer */
+    /* Zero-coef details footer */
     .zero-coef-details {
-      border-top: 1px dashed var(--border-subtle);
-      background: #F8FAFC;
-      padding: 8px 18px;
-      font-size: 0.8rem;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-hover);
+      padding: 10px 22px;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
@@ -694,23 +1531,35 @@
       font-weight: 600;
       color: var(--text-muted);
       user-select: none;
+      list-style-position: inside;
+    }
+
+    .zero-coef-details summary:hover {
+      color: var(--text-secondary);
     }
 
     .zero-coef-details ul {
-      margin-top: 6px;
-      padding-left: 16px;
+      margin-top: 8px;
+      padding-left: 18px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
+    .zero-coef-details code {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    /* Footer note */
     .footer-note {
       margin-top: 28px;
       padding: 14px 18px;
-      background: #FFFFFF;
-      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
       border-radius: var(--radius-md);
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
@@ -718,140 +1567,362 @@
       gap: 8px;
     }
 
-    @media (max-width: 960px) {
-      .summary-inner,
-      .summary-inner.single-semester {
-        grid-template-columns: repeat(2, 1fr);
+    .footer-note code {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    /* Touch devices: keep discreet thumb visible */
+    @media (hover: none) {
+      .stepper-group {
+        opacity: 1;
+        transform: none;
       }
-      .summary-inner.single-semester .stat-card.primary {
-        grid-column: 1 / -1;
+      .secondary-track-wrap {
+        opacity: 0.85;
       }
-      .ue-grid {
-        grid-template-columns: 1fr;
+      input[type="range"].ghost-slider::-webkit-slider-thumb {
+        opacity: 1;
+        transform: scale(0.92);
+        width: 16px;
+        height: 16px;
+      }
+      input[type="range"].ghost-slider::-moz-range-thumb {
+        opacity: 1;
+        transform: scale(0.92);
+        width: 16px;
+        height: 16px;
       }
     }
 
-    @media (max-width: 560px) {
-      .sticky-summary {
-        padding: 12px 14px;
-      }
-      .container {
+    /* Tablet / Mobile (< 1040px) */
+    @media (max-width: 1039px) {
+      .mobile-bar {
+        display: flex;
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        height: 56px;
         padding: 0 14px;
+        background: var(--bg-mobile-bar);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-hairline);
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
       }
-      .summary-inner,
-      .summary-inner.single-semester {
+
+      .mobile-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .mobile-avg {
+        font-size: 1.12rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      .mobile-bar .segmented {
+        display: inline-grid;
+        grid-template-columns: repeat(3, auto);
+        padding: 2px;
+      }
+
+      .mobile-bar .seg-btn {
+        font-size: 0.72rem;
+        padding: 5px 9px;
+      }
+
+      .app-shell {
         grid-template-columns: 1fr;
+        min-height: auto;
       }
-      .global-grade {
-        font-size: 1.6rem;
+
+      .sidebar {
+        position: static;
+        height: auto;
+        overflow: visible;
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+        padding: 18px 16px;
+        gap: 14px;
       }
-      .sub-slider-row {
-        grid-template-columns: 95px 1fr 70px;
+
+      .sidebar-actions {
+        margin-top: 0;
+      }
+
+      .ue-nav-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .workspace {
+        padding: 20px 16px 40px;
+      }
+
+      .ue-card {
+        scroll-margin-top: 72px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .workspace-header {
+        margin-bottom: 16px;
+      }
+
+      .workspace-title-group h1 {
+        font-size: 1.26rem;
+      }
+
+      .ue-header {
+        padding: 14px 16px 13px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .ue-header-right {
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .module-row {
+        padding: 13px 16px 12px;
+      }
+
+      .module-main {
+        gap: 10px;
+      }
+
+      .module-name {
+        font-size: 0.94rem;
+      }
+
+      .stepper-group {
+        display: none;
+      }
+
+      input[type="number"].grade-hero-input {
+        width: 72px;
+        font-size: 1.34rem;
+        padding: 2px 4px;
+      }
+
+      .grade-hero-static {
+        font-size: 1.34rem;
+      }
+
+      .tp-drawer {
+        padding: 12px;
+      }
+
+      .tp-toggle-pill {
+        font-size: 0.68rem;
+        padding: 2px 8px;
+      }
+
+      .drawer-row {
+        grid-template-columns: 88px 1fr 70px;
         gap: 8px;
       }
-      .sub-slider-row input[type="number"].grade-input {
+
+      input[type="number"].drawer-num {
         width: 70px;
+        padding: 5px 4px;
+      }
+
+      .ratio-slider-row {
+        grid-template-columns: auto 1fr auto;
+        gap: 8px;
+      }
+
+      .ratio-tag {
+        min-width: 72px;
+        padding: 2px 8px;
+      }
+
+      .ue-nav-list {
+        grid-template-columns: 1fr;
+      }
+
+      .zero-coef-details {
+        padding: 10px 16px;
       }
     }
   </style>
 </head>
 <body>
 
-  <header class="top-brand">
-    <div class="top-brand-inner">
-      <div class="brand-title">
-        <div class="brand-logo">ESIEA</div>
-        <div class="brand-text">
-          <h1>Simulateur de Moyenne — 3A FISE (2026-2027)</h1>
-          <p>Estimation interactive par sliders selon la maquette officielle S05 &amp; S06</p>
-        </div>
-      </div>
-      <div class="brand-rules-pill">
-        <span class="brand-rules-dot"></span>
-        <span>Validation bloc : Moyenne &ge; 10/20 &amp; aucun module &lt; 6/20</span>
-      </div>
+  <!-- Slim sticky mobile bar (< 1040px only) -->
+  <div class="mobile-bar" aria-label="Barre compacte de moyenne">
+    <div class="mobile-bar-left">
+      <span class="mobile-avg tabular" id="mobileAvg">10.00 / 20</span>
+      <span class="badge green" id="mobileEcts">60/60</span>
     </div>
-  </header>
-
-  <section class="sticky-summary" aria-label="Récapitulatif des moyennes">
-    <div class="view-switcher-bar">
-      <span class="view-switcher-label">Période affichée :</span>
-      <div class="tabs" role="tablist" aria-label="Choix de la période">
-        <button class="tab-btn" data-view="S05" role="tab" aria-selected="false">S1 (S05)</button>
-        <button class="tab-btn" data-view="S06" role="tab" aria-selected="false">S2 (S06)</button>
-        <button class="tab-btn active" data-view="all" role="tab" aria-selected="true">S1 + S2</button>
-      </div>
+    <div class="segmented" role="tablist" aria-label="Période (mobile)">
+      <button class="seg-btn" data-view="S05" role="tab" aria-selected="false">S1</button>
+      <button class="seg-btn" data-view="S06" role="tab" aria-selected="false">S2</button>
+      <button class="seg-btn active" data-view="all" role="tab" aria-selected="true">Année</button>
     </div>
+  </div>
 
-    <div class="summary-inner" id="summaryInner">
-      <div class="stat-card primary" id="globalCard">
-        <div class="stat-label" id="globalLabel">Moyenne Globale — S1 + S2 (S05 + S06)</div>
-        <div class="stat-main-row">
-          <div class="global-grade" id="globalGrade">10.00 <span class="denom">/ 20</span></div>
-          <span class="badge blue" id="globalStatusBadge">En cours</span>
+  <div class="app-shell">
+    <!-- Sticky Left Sidebar -->
+    <aside class="sidebar" aria-label="Synthèse des résultats">
+      <div class="brand-row">
+        <div class="brand-identity">
+          <div class="brand-mark">3A</div>
+          <div class="brand-copy">
+            <div class="brand-title">ESIEA FISE</div>
+            <div class="brand-sub">Simulateur 2026-2027</div>
+          </div>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="globalProgress"></div>
+        <button class="theme-toggle" id="themeToggle" type="button" title="Basculer le thème clair/sombre" aria-label="Basculer le thème clair/sombre">
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Single segmented period control -->
+      <div class="segmented" role="tablist" aria-label="Choix de la période">
+        <button class="seg-btn" data-view="S05" role="tab" aria-selected="false">S1 (S05)</button>
+        <button class="seg-btn" data-view="S06" role="tab" aria-selected="false">S2 (S06)</button>
+        <button class="seg-btn active" data-view="all" role="tab" aria-selected="true">S1 + S2</button>
+      </div>
+
+      <!-- Hero Radial Gauge Card -->
+      <div class="gauge-card">
+        <div class="gauge-period-label" id="gaugePeriodLabel">Moyenne — Année complète</div>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 132 132" aria-hidden="true">
+            <circle class="gauge-track" cx="66" cy="66" r="56"></circle>
+            <circle class="gauge-progress" id="gaugeProgress" cx="66" cy="66" r="56"></circle>
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-value tabular" id="gaugeValue">10.00</div>
+            <div class="gauge-denom">/ 20</div>
+          </div>
+        </div>
+        <div class="gauge-meta">
+          <span class="badge green" id="globalStatusBadge">Année validée</span>
+          <span class="delta-pill tabular" id="deltaPill">+0.00 pt</span>
         </div>
       </div>
 
-      <div class="stat-card">
-        <div class="stat-label">Crédits ECTS validés</div>
-        <div class="stat-main-row">
-          <div class="stat-value" id="ectsValue">60 / 60</div>
-          <span class="badge green" id="ectsBadge">Complet</span>
+      <!-- Compact 2-column KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">ECTS acquis</div>
+          <div class="kpi-val tabular"><span id="ectsValue">60</span> <span class="kpi-denom">/ <span id="ectsTotal">60</span></span></div>
+          <div class="kpi-bar">
+            <div class="kpi-bar-fill" id="ectsBarFill"></div>
+          </div>
+          <div class="kpi-sub tabular" id="ectsSub">S1 30/30 · S2 30/30</div>
         </div>
-        <div class="stat-sub" id="ectsSub">S1 (S05) : 30/30 ECTS &bull; S2 (S06) : 30/30 ECTS</div>
-      </div>
 
-      <div class="stat-card clickable" id="s05Card" role="button" tabindex="0" title="Cliquer pour afficher uniquement S1 (S05)">
-        <div class="stat-label">S1 — Semestre 05 (30 ECTS)</div>
-        <div class="stat-main-row">
-          <div class="stat-value" id="s05AvgValue">10.00 / 20</div>
-          <span class="badge green" id="s05Badge">Validé</span>
+        <div class="kpi-card">
+          <div class="kpi-label">Note min</div>
+          <div class="kpi-val tabular"><span id="minGradeValue">10.00</span> <span class="kpi-denom">/ 20</span></div>
+          <div class="kpi-bar">
+            <div class="kpi-bar-fill" id="minGradeBarFill"></div>
+          </div>
+          <div class="kpi-sub" id="minGradeSub">Aucune &lt; 6</div>
         </div>
-        <div class="stat-sub" id="s05Sub">4/4 blocs validés</div>
       </div>
 
-      <div class="stat-card clickable" id="s06Card" role="button" tabindex="0" title="Cliquer pour afficher uniquement S2 (S06)">
-        <div class="stat-label">S2 — Semestre 06 (30 ECTS)</div>
-        <div class="stat-main-row">
-          <div class="stat-value" id="s06AvgValue">10.00 / 20</div>
-          <span class="badge green" id="s06Badge">Validé</span>
+      <!-- Semester mini pills (visible in S1+S2 mode) -->
+      <div class="sidebar-section" id="semPillsSection">
+        <div class="sidebar-section-title">Semestres</div>
+        <div class="sem-pills">
+          <button class="sem-pill" id="s05Pill" type="button" title="Afficher uniquement S1 (S05)">
+            <div class="sem-pill-top">
+              <span>S1 (S05)</span>
+              <span class="status-dot" id="s05Dot"></span>
+            </div>
+            <div class="sem-pill-avg tabular" id="s05AvgValue">10.00</div>
+            <div class="sem-pill-sub tabular" id="s05Sub">4/4 blocs · 30 ECTS</div>
+          </button>
+
+          <button class="sem-pill" id="s06Pill" type="button" title="Afficher uniquement S2 (S06)">
+            <div class="sem-pill-top">
+              <span>S2 (S06)</span>
+              <span class="status-dot" id="s06Dot"></span>
+            </div>
+            <div class="sem-pill-avg tabular" id="s06AvgValue">10.00</div>
+            <div class="sem-pill-sub tabular" id="s06Sub">4/4 blocs · 30 ECTS</div>
+          </button>
         </div>
-        <div class="stat-sub" id="s06Sub">4/4 blocs validés</div>
       </div>
 
-      <div class="stat-card" id="blocksCard" style="display: none;">
-        <div class="stat-label" id="blocksLabel">Blocs validés — S1 (S05)</div>
-        <div class="stat-main-row">
-          <div class="stat-value" id="blocksValue">4 / 4 blocs</div>
-          <span class="badge green" id="blocksBadge">Aucune éliminatoire</span>
+      <!-- Compact clickable UE overview -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-title" id="ueNavTitle">Blocs affichés</div>
+        <div class="ue-nav-list" id="ueNavList"></div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="sidebar-actions">
+        <div class="sidebar-section-title">Actions rapides</div>
+        <div class="quick-pills">
+          <button class="pill-btn" id="btnSet10" type="button">Tout 10</button>
+          <button class="pill-btn" id="btnSet12" type="button">Tout 12</button>
+          <button class="pill-btn" id="btnSet15" type="button">Tout 15</button>
+          <button class="pill-btn danger" id="btnReset" type="button" title="Réinitialiser les notes de la période affichée à 10/20">Reset</button>
         </div>
-        <div class="stat-sub" id="blocksSub">Note min : 10.00 / 20</div>
       </div>
-    </div>
-  </section>
+    </aside>
 
-  <main class="container">
-    <div class="toolbar">
-      <div class="toolbar-view-indicator" id="toolbarViewIndicator">Affichage : S1 + S2 — 60 ECTS</div>
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <div class="workspace-inner">
+        <header class="workspace-header">
+          <div class="workspace-title-group">
+            <h1 id="workspaceTitle">Année complète — S05 &amp; S06</h1>
+            <div class="workspace-subtitle">
+              <span class="rule-dot" aria-hidden="true"></span>
+              <span>Validation d'un bloc : moyenne &ge; 10/20 &amp; aucun module &lt; 6/20</span>
+            </div>
+          </div>
+          <div class="workspace-actions">
+            <button class="ghost-btn" id="btnToggleAllTp" type="button">
+              <span id="toggleAllTpLabel">Détails Exam/TP</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+        </header>
 
-      <div class="quick-actions">
-        <button class="btn" id="btnSet10">Tout à 10</button>
-        <button class="btn" id="btnSet12">Tout à 12</button>
-        <button class="btn" id="btnSet15">Tout à 15</button>
-        <button class="btn danger" id="btnReset" title="Réinitialiser les notes de la période affichée à 10/20">Réinitialiser</button>
+        <div id="appContent"></div>
+
+        <footer class="footer-note">
+          <span>Sauvegarde automatique dans votre navigateur (<code>localStorage</code>).</span>
+          <span>ESIEA 3A FISE : 30 ECTS/semestre · bloc validé à &ge; 10/20 sans note &lt; 6/20.</span>
+        </footer>
       </div>
-    </div>
-
-    <div id="appContent"></div>
-
-    <footer class="footer-note">
-      <span>Les notes saisies sont enregistrées automatiquement dans votre navigateur (<code>localStorage</code>).</span>
-      <span>Règles ESIEA 3A : 30 ECTS/semestre, validation d'un bloc à &ge; 10/20 sans note &lt; 6/20.</span>
-    </footer>
-  </main>
+    </main>
+  </div>
 
   <script>
     (function () {
@@ -859,9 +1930,14 @@
       const VIEW_STORAGE_KEY = "esiea_3a_view_v1";
       const RATIO_STORAGE_KEY = "esiea_3a_exam_pct_v1";
       const MODULE_RATIOS_STORAGE_KEY = "esiea_3a_mod_ratios_v1";
+      const THEME_STORAGE_KEY = "esiea_3a_theme_v1";
+
       const ALLOWED_VIEWS = ["S05", "S06", "all"];
       const DEFAULT_GRADE = 10.0;
       const DEFAULT_EXAM_PCT = 70;
+      const GAUGE_RADIUS = 56;
+      const GAUGE_CIRCUMFERENCE = 2 * Math.PI * GAUGE_RADIUS;
+      const RATIO_PRESETS = [50, 60, 70, 80];
 
       const CURRICULUM = [
         {
@@ -982,12 +2058,49 @@
         }
       ];
 
+      // Initialize gauge stroke dasharray
+      const gaugeProgressEl = document.getElementById("gaugeProgress");
+      gaugeProgressEl.style.strokeDasharray = String(GAUGE_CIRCUMFERENCE);
+      gaugeProgressEl.style.strokeDashoffset = String(GAUGE_CIRCUMFERENCE * 0.5);
+
+      function getAllModules() {
+        const list = [];
+        for (const sem of CURRICULUM) {
+          for (const ue of sem.ues) {
+            for (const mod of ue.modules) {
+              list.push(mod);
+            }
+          }
+        }
+        return list;
+      }
+
+      function getTpModules() {
+        return getAllModules().filter((m) => m.hasTp);
+      }
+
+      function getVisibleSemesters() {
+        return activeView === "all"
+          ? CURRICULUM
+          : CURRICULUM.filter((s) => s.id === activeView);
+      }
+
+      function getVisibleTpModules() {
+        const list = [];
+        for (const sem of getVisibleSemesters()) {
+          for (const ue of sem.ues) {
+            for (const mod of ue.modules) {
+              if (mod.hasTp) list.push(mod);
+            }
+          }
+        }
+        return list;
+      }
+
       function loadActiveView() {
         try {
           const saved = localStorage.getItem(VIEW_STORAGE_KEY);
-          if (saved && ALLOWED_VIEWS.includes(saved)) {
-            return saved;
-          }
+          if (saved && ALLOWED_VIEWS.includes(saved)) return saved;
         } catch (err) {
           console.warn("Impossible de charger la vue sauvegardée :", err);
         }
@@ -1008,17 +2121,11 @@
         return Math.max(0, Math.min(100, num));
       }
 
-      function getTpModules() {
-        return getAllModules().filter((m) => m.hasTp);
-      }
-
       function loadModuleExamPcts() {
         let fallbackPct = DEFAULT_EXAM_PCT;
         try {
           const legacyRaw = localStorage.getItem(RATIO_STORAGE_KEY);
-          if (legacyRaw !== null) {
-            fallbackPct = clampPct(legacyRaw);
-          }
+          if (legacyRaw !== null) fallbackPct = clampPct(legacyRaw);
         } catch (err) {
           console.warn("Impossible de charger le ratio global hérité :", err);
         }
@@ -1055,22 +2162,6 @@
 
       function getModuleExamPct(mod) {
         return moduleExamPcts[mod.id] ?? DEFAULT_EXAM_PCT;
-      }
-
-      let activeView = loadActiveView();
-      let moduleExamPcts = loadModuleExamPcts();
-      let grades = loadGrades();
-
-      function getAllModules() {
-        const list = [];
-        for (const sem of CURRICULUM) {
-          for (const ue of sem.ues) {
-            for (const mod of ue.modules) {
-              list.push(mod);
-            }
-          }
-        }
-        return list;
       }
 
       function clampGrade(val) {
@@ -1120,6 +2211,14 @@
         return initial;
       }
 
+      function saveGrades() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(grades));
+        } catch (err) {
+          console.warn("Impossible de sauvegarder les notes :", err);
+        }
+      }
+
       function getModuleGrade(mod) {
         if (mod.hasTp) {
           const pct = getModuleExamPct(mod);
@@ -1130,34 +2229,32 @@
         return grades[mod.id] ?? DEFAULT_GRADE;
       }
 
-      function saveGrades() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(grades));
-        } catch (err) {
-          console.warn("Impossible de sauvegarder les notes :", err);
-        }
+      function getToneForGrade(grade) {
+        if (grade < 6) return { key: "red", cssVar: "var(--red)" };
+        if (grade < 10) return { key: "orange", cssVar: "var(--orange)" };
+        if (grade < 12) return { key: "blue", cssVar: "var(--blue)" };
+        return { key: "green", cssVar: "var(--green)" };
       }
 
-      function getColorForGrade(grade) {
-        if (grade >= 12) return { key: "green", hex: "#10B981" };
-        if (grade >= 10) return { key: "blue", hex: "#29ABE2" };
-        if (grade >= 8) return { key: "orange", hex: "#F59E0B" };
-        return { key: "red", hex: "#EF4444" };
+      function styleGradeSlider(rangeEl, value) {
+        if (!rangeEl) return;
+        const pct = Math.max(0, Math.min(100, (value / 20) * 100));
+        const tone = getToneForGrade(value);
+        rangeEl.style.setProperty("--thumb-color", tone.cssVar);
+        rangeEl.style.background = `linear-gradient(to right, ${tone.cssVar} 0%, ${tone.cssVar} ${pct}%, var(--track-bg) ${pct}%, var(--track-bg) 100%)`;
       }
 
-      function getSliderColor(grade) {
-        if (grade < 6) return "#EF4444";
-        if (grade < 10) return "#F59E0B";
-        if (grade < 12) return "#29ABE2";
-        return "#10B981";
+      function styleRatioSlider(sliderEl, examPct) {
+        if (!sliderEl) return;
+        sliderEl.style.setProperty("--thumb-color", "var(--blue)");
+        // Left side = Exam (blue), Right side = TP (orange) -> matches left/right tags
+        sliderEl.style.background = `linear-gradient(to right, var(--blue) 0%, var(--blue) ${examPct}%, var(--orange) ${examPct}%, var(--orange) 100%)`;
       }
 
-      function styleSlider(rangeEl, value) {
-        const pct = (value / 20) * 100;
-        const color = getSliderColor(value);
-        rangeEl.style.setProperty("--thumb-color", color);
-        rangeEl.style.background = `linear-gradient(to right, ${color} 0%, ${color} ${pct}%, #E2E8F0 ${pct}%, #E2E8F0 100%)`;
-      }
+      let activeView = loadActiveView();
+      let moduleExamPcts = loadModuleExamPcts();
+      let grades = loadGrades();
+      const expandedTpModules = new Set();
 
       function computeUeStats(ue) {
         let weightedSum = 0;
@@ -1166,9 +2263,7 @@
 
         for (const mod of ue.modules) {
           const g = getModuleGrade(mod);
-          if (g < 6) {
-            hasEliminatory = true;
-          }
+          if (g < 6) hasEliminatory = true;
           weightedSum += g * mod.coef;
           totalCoef += mod.coef;
         }
@@ -1177,13 +2272,7 @@
         const validated = !hasEliminatory && avg >= 10;
         const earnedEcts = validated ? ue.ects : 0;
 
-        return {
-          avg,
-          totalCoef,
-          hasEliminatory,
-          validated,
-          earnedEcts
-        };
+        return { avg, totalCoef, hasEliminatory, validated, earnedEcts };
       }
 
       function computeSemesterStats(sem) {
@@ -1225,32 +2314,140 @@
         };
       }
 
+      function syncToggleAllTpButton() {
+        const btn = document.getElementById("btnToggleAllTp");
+        const label = document.getElementById("toggleAllTpLabel");
+        const visibleTp = getVisibleTpModules();
+
+        if (!btn || !label) return;
+        if (visibleTp.length === 0) {
+          btn.style.display = "none";
+          return;
+        }
+        btn.style.display = "";
+        const allOpen = visibleTp.every((m) => expandedTpModules.has(m.id));
+        label.textContent = allOpen ? "Replier Exam/TP" : "Détails Exam/TP";
+        btn.classList.toggle("is-expanded", allOpen);
+      }
+
+      function setTpDrawerOpen(modId, isOpen) {
+        if (isOpen) {
+          expandedTpModules.add(modId);
+        } else {
+          expandedTpModules.delete(modId);
+        }
+
+        const rowEl = document.getElementById(`mod-row-${modId}`);
+        if (rowEl) {
+          rowEl.classList.toggle("is-open", isOpen);
+          rowEl.querySelectorAll(`[data-tp-toggle="${modId}"]`).forEach((el) => {
+            el.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          });
+        }
+        syncToggleAllTpButton();
+      }
+
+      function formatShortGrade(val) {
+        return Number.isInteger(val) ? val.toFixed(1) : (Math.round(val * 10) / 10).toFixed(1);
+      }
+
+      function syncModuleRatioUI(rowEl, mod, examPct) {
+        if (!rowEl) return;
+        const tpPct = 100 - examPct;
+
+        const examLabel = rowEl.querySelector('[data-role="exam-label"]');
+        const tpLabel = rowEl.querySelector('[data-role="tp-label"]');
+        const ratioExamTag = rowEl.querySelector('[data-role="mod-ratio-exam"]');
+        const ratioTpTag = rowEl.querySelector('[data-role="mod-ratio-tp"]');
+        const ratioSliderEl = rowEl.querySelector("[data-mod-ratio]");
+
+        if (examLabel) examLabel.textContent = `Examen (${examPct}%)`;
+        if (tpLabel) tpLabel.textContent = `TP (${tpPct}%)`;
+        if (ratioExamTag) ratioExamTag.textContent = `Exam ${examPct}%`;
+        if (ratioTpTag) ratioTpTag.textContent = `TP ${tpPct}%`;
+        if (ratioSliderEl) {
+          ratioSliderEl.value = examPct;
+          styleRatioSlider(ratioSliderEl, examPct);
+        }
+
+        rowEl.querySelectorAll("[data-ratio-preset]").forEach((chip) => {
+          chip.classList.toggle("active", parseInt(chip.dataset.ratioPreset, 10) === examPct);
+        });
+
+        const summaryText = rowEl.querySelector('[data-role="tp-summary-text"]');
+        if (summaryText) {
+          const eVal = grades[`${mod.id}_exam`] ?? DEFAULT_GRADE;
+          const tVal = grades[`${mod.id}_tp`] ?? DEFAULT_GRADE;
+          summaryText.textContent = `Exam ${formatShortGrade(eVal)} (${examPct}%) · TP ${formatShortGrade(tVal)} (${tpPct}%)`;
+        }
+      }
+
+      function renderSidebarUeNav() {
+        const list = document.getElementById("ueNavList");
+        if (!list) return;
+        list.innerHTML = "";
+
+        const visibleSemesters = getVisibleSemesters();
+        for (const sem of visibleSemesters) {
+          for (const ue of sem.ues) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ue-nav-item";
+            btn.dataset.targetUe = ue.code;
+            btn.innerHTML = `
+              <div class="ue-nav-top">
+                <div class="ue-nav-left">
+                  <span class="status-dot" id="nav-dot-${ue.code}"></span>
+                  <span class="ue-nav-name" title="${ue.code} — ${ue.name}">${ue.name}</span>
+                </div>
+                <span class="ue-nav-avg tabular" id="nav-avg-${ue.code}">10.00</span>
+              </div>
+              <div class="ue-nav-bar">
+                <div class="ue-nav-bar-fill" id="nav-bar-${ue.code}"></div>
+              </div>
+            `;
+            btn.addEventListener("click", () => {
+              const target = document.getElementById(`ue-card-${ue.code}`);
+              if (!target) return;
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+              target.classList.remove("is-highlighted");
+              // Force reflow to restart highlight animation
+              void target.offsetWidth;
+              target.classList.add("is-highlighted");
+            });
+            list.appendChild(btn);
+          }
+        }
+      }
+
       function renderCurriculum() {
         const container = document.getElementById("appContent");
         container.innerHTML = "";
 
-        const visibleSemesters = activeView === "all"
-          ? CURRICULUM
-          : CURRICULUM.filter((s) => s.id === activeView);
+        renderSidebarUeNav();
+
+        const visibleSemesters = getVisibleSemesters();
 
         for (const sem of visibleSemesters) {
           const semSection = document.createElement("section");
           semSection.className = "semester-wrapper";
           semSection.dataset.semId = sem.id;
 
-          const header = document.createElement("div");
-          header.className = "semester-header";
-          header.innerHTML = `
-            <h2>${sem.title} <span class="badge neutral">${sem.totalEcts} ECTS</span></h2>
-            <div class="semester-meta">
-              <span class="badge blue" id="header-avg-${sem.id}">Moyenne : -- / 20</span>
-              <span class="badge green" id="header-ects-${sem.id}">-- / ${sem.totalEcts} ECTS</span>
-            </div>
-          `;
-          semSection.appendChild(header);
+          if (activeView === "all") {
+            const heading = document.createElement("div");
+            heading.className = "semester-heading";
+            heading.innerHTML = `
+              <h2>${sem.title} <span class="badge neutral tabular">${sem.totalEcts} ECTS</span></h2>
+              <div class="semester-meta">
+                <span class="badge blue tabular" id="header-avg-${sem.id}">10.00 / 20</span>
+                <span class="badge green tabular" id="header-ects-${sem.id}">30 / ${sem.totalEcts} ECTS</span>
+              </div>
+            `;
+            semSection.appendChild(heading);
+          }
 
-          const grid = document.createElement("div");
-          grid.className = "ue-grid";
+          const stack = document.createElement("div");
+          stack.className = "ue-stack";
 
           for (const ue of sem.ues) {
             const card = document.createElement("article");
@@ -1260,16 +2457,20 @@
             const ueHeader = document.createElement("div");
             ueHeader.className = "ue-header";
             ueHeader.innerHTML = `
-              <div>
-                <div class="ue-code">${ue.code}</div>
+              <div class="ue-header-left">
+                <div class="ue-code-row">
+                  <span class="ue-code">${ue.code}</span>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span class="ue-ects-label tabular">${ue.ects.toFixed(1)} ECTS</span>
+                </div>
                 <div class="ue-title">${ue.name}</div>
               </div>
-              <div class="ue-right">
-                <div class="ue-avg-row">
-                  <span class="ue-ects">${ue.ects.toFixed(1)} ECTS</span>
-                  <span class="ue-avg" id="ue-avg-${ue.code}">10.00 / 20</span>
-                </div>
-                <span class="badge green" id="ue-status-${ue.code}">Bloc validé</span>
+              <div class="ue-header-right">
+                <div class="ue-avg-display tabular" id="ue-avg-${ue.code}">10.00 <span class="denom">/ 20</span></div>
+                <span class="badge green" id="ue-status-${ue.code}">Validé (+${ue.ects.toFixed(1)} ECTS)</span>
+              </div>
+              <div class="ue-header-progress" aria-hidden="true">
+                <div class="ue-header-progress-fill" id="ue-bar-${ue.code}"></div>
               </div>
             `;
             card.appendChild(ueHeader);
@@ -1277,44 +2478,9 @@
             const modList = document.createElement("div");
             modList.className = "modules-list";
 
-            function bindSliderRow(rangeInput, numInput, gradeKey) {
-              const initialVal = grades[gradeKey] ?? DEFAULT_GRADE;
-              styleSlider(rangeInput, initialVal);
-
-              rangeInput.addEventListener("input", (e) => {
-                const v = clampGrade(e.target.value);
-                grades[gradeKey] = v;
-                numInput.value = v.toFixed(2);
-                styleSlider(rangeInput, v);
-                saveGrades();
-                updateCalculations();
-              });
-
-              numInput.addEventListener("input", (e) => {
-                const raw = e.target.value;
-                if (raw === "") return;
-                const v = clampGrade(raw);
-                grades[gradeKey] = v;
-                rangeInput.value = v;
-                styleSlider(rangeInput, v);
-                saveGrades();
-                updateCalculations();
-              });
-
-              numInput.addEventListener("blur", (e) => {
-                const v = clampGrade(e.target.value);
-                grades[gradeKey] = v;
-                e.target.value = v.toFixed(2);
-                rangeInput.value = v;
-                styleSlider(rangeInput, v);
-                saveGrades();
-                updateCalculations();
-              });
-            }
-
             for (const mod of ue.modules) {
               const row = document.createElement("div");
-              row.className = "module-row";
+              row.className = mod.hasTp ? "module-row has-tp" : "module-row";
               row.id = `mod-row-${mod.id}`;
 
               if (mod.hasTp) {
@@ -1322,27 +2488,68 @@
                 const tpKey = `${mod.id}_tp`;
                 const examVal = grades[examKey] ?? DEFAULT_GRADE;
                 const tpVal = grades[tpKey] ?? DEFAULT_GRADE;
-                const pct = getModuleExamPct(mod);
-                const tpPct = 100 - pct;
+                const examPct = getModuleExamPct(mod);
+                const tpPct = 100 - examPct;
                 const modAvg = getModuleGrade(mod);
+                const isOpen = expandedTpModules.has(mod.id);
+                if (isOpen) row.classList.add("is-open");
+
+                const presetChipsHtml = RATIO_PRESETS.map((p) => {
+                  const activeCls = p === examPct ? " active" : "";
+                  return `<button type="button" class="preset-chip${activeCls}" data-ratio-preset="${p}">${p}/${100 - p}</button>`;
+                }).join("");
 
                 row.innerHTML = `
-                  <div class="module-top">
-                    <div class="module-info">
-                      <span class="module-code">${mod.code}</span>
-                      <span class="module-name">${mod.name}</span>
+                  <div class="module-main" data-tp-main="${mod.id}">
+                    <div class="module-identity">
+                      <div class="module-name">${mod.name}</div>
+                      <div class="module-meta-line">
+                        <span class="module-code">${mod.code}</span>
+                        <span class="meta-sep" aria-hidden="true">·</span>
+                        <span class="module-coef tabular">Coef ${mod.coef.toFixed(1)}</span>
+                        <button
+                          type="button"
+                          class="tp-toggle-pill"
+                          data-tp-toggle="${mod.id}"
+                          aria-expanded="${isOpen ? "true" : "false"}"
+                          aria-controls="tp-drawer-${mod.id}"
+                        >
+                          <span class="tabular" data-role="tp-summary-text">Exam ${formatShortGrade(examVal)} (${examPct}%) · TP ${formatShortGrade(tpVal)} (${tpPct}%)</span>
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                          </svg>
+                        </button>
+                        <span class="elim-tag">Éliminatoire (&lt; 6)</span>
+                      </div>
                     </div>
-                    <div class="module-badges">
-                      <span class="elim-tag">Note éliminatoire (&lt; 6/20)</span>
-                      <span class="mod-avg-badge badge blue" id="mod-avg-${mod.id}">${modAvg.toFixed(2)} / 20</span>
-                      <span class="coef-badge">Coef ${mod.coef.toFixed(1)}</span>
+                    <div class="module-grade-zone">
+                      <div class="grade-display-wrap">
+                        <span class="grade-hero-static tabular" id="mod-avg-${mod.id}">${modAvg.toFixed(2)}</span>
+                        <span class="grade-denom">/20</span>
+                      </div>
+                      <button
+                        type="button"
+                        class="chevron-btn"
+                        data-tp-toggle="${mod.id}"
+                        aria-expanded="${isOpen ? "true" : "false"}"
+                        aria-controls="tp-drawer-${mod.id}"
+                        aria-label="Afficher ou masquer le détail Examen / TP pour ${mod.name}"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                      </button>
                     </div>
                   </div>
-                  <div class="sub-sliders">
-                    <div class="sub-slider-row">
-                      <span class="sub-label" data-role="exam-label">Examen (${pct}%)</span>
+                  <div class="tp-resting-bar" aria-hidden="true">
+                    <div class="tp-resting-bar-fill" id="tp-bar-${mod.id}"></div>
+                  </div>
+                  <div class="tp-drawer" id="tp-drawer-${mod.id}">
+                    <div class="drawer-row">
+                      <span class="drawer-label" data-role="exam-label">Examen (${examPct}%)</span>
                       <input
                         type="range"
+                        class="drawer-slider"
                         min="0"
                         max="20"
                         step="0.25"
@@ -1352,7 +2559,7 @@
                       />
                       <input
                         type="number"
-                        class="grade-input"
+                        class="drawer-num"
                         min="0"
                         max="20"
                         step="0.25"
@@ -1361,10 +2568,11 @@
                         data-mod-num="${examKey}"
                       />
                     </div>
-                    <div class="sub-slider-row">
-                      <span class="sub-label" data-role="tp-label">TP (${tpPct}%)</span>
+                    <div class="drawer-row">
+                      <span class="drawer-label" data-role="tp-label">TP (${tpPct}%)</span>
                       <input
                         type="range"
+                        class="drawer-slider"
                         min="0"
                         max="20"
                         step="0.25"
@@ -1374,7 +2582,7 @@
                       />
                       <input
                         type="number"
-                        class="grade-input"
+                        class="drawer-num"
                         min="0"
                         max="20"
                         step="0.25"
@@ -1383,84 +2591,141 @@
                         data-mod-num="${tpKey}"
                       />
                     </div>
-                    <div class="mod-ratio-row">
-                      <span class="mod-ratio-tag tp" data-role="mod-ratio-tp">TP ${tpPct}%</span>
-                      <input
-                        type="range"
-                        class="mod-ratio-slider"
-                        min="0"
-                        max="100"
-                        step="1"
-                        value="${pct}"
-                        aria-label="Ratio TP / Examen pour ${mod.name}"
-                        data-mod-ratio="${mod.id}"
-                      />
-                      <span class="mod-ratio-tag exam" data-role="mod-ratio-exam">Exam ${pct}%</span>
+                    <div class="ratio-panel">
+                      <div class="ratio-header">
+                        <span class="ratio-title">Pondération Exam / TP</span>
+                        <div class="ratio-presets">${presetChipsHtml}</div>
+                      </div>
+                      <div class="ratio-slider-row">
+                        <span class="ratio-tag exam" data-role="mod-ratio-exam">Exam ${examPct}%</span>
+                        <input
+                          type="range"
+                          class="drawer-slider"
+                          min="0"
+                          max="100"
+                          step="1"
+                          value="${examPct}"
+                          aria-label="Pondération Examen / TP pour ${mod.name}"
+                          data-mod-ratio="${mod.id}"
+                        />
+                        <span class="ratio-tag tp" data-role="mod-ratio-tp">TP ${tpPct}%</span>
+                      </div>
                     </div>
                   </div>
                 `;
 
-                bindSliderRow(
+                // Toggle drawer when clicking main row (unless clicking a button already handling it)
+                const mainEl = row.querySelector(`[data-tp-main="${mod.id}"]`);
+                mainEl.addEventListener("click", (e) => {
+                  if (e.target.closest(`[data-tp-toggle="${mod.id}"]`)) return;
+                  setTpDrawerOpen(mod.id, !expandedTpModules.has(mod.id));
+                });
+
+                row.querySelectorAll(`[data-tp-toggle="${mod.id}"]`).forEach((btn) => {
+                  btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    setTpDrawerOpen(mod.id, !expandedTpModules.has(mod.id));
+                  });
+                });
+
+                bindGradePair(
                   row.querySelector(`[data-mod-range="${examKey}"]`),
                   row.querySelector(`[data-mod-num="${examKey}"]`),
                   examKey
                 );
-                bindSliderRow(
+                bindGradePair(
                   row.querySelector(`[data-mod-range="${tpKey}"]`),
                   row.querySelector(`[data-mod-num="${tpKey}"]`),
                   tpKey
                 );
 
                 const modRatioSlider = row.querySelector(`[data-mod-ratio="${mod.id}"]`);
-                styleRatioSlider(modRatioSlider, pct);
+                styleRatioSlider(modRatioSlider, examPct);
                 modRatioSlider.addEventListener("input", (e) => {
                   const nextPct = clampPct(e.target.value);
                   moduleExamPcts[mod.id] = nextPct;
-                  syncModuleRatioUI(row, nextPct);
+                  syncModuleRatioUI(row, mod, nextPct);
                   saveModuleExamPcts();
                   updateCalculations();
+                });
+
+                row.querySelectorAll("[data-ratio-preset]").forEach((chip) => {
+                  chip.addEventListener("click", () => {
+                    const nextPct = clampPct(chip.dataset.ratioPreset);
+                    moduleExamPcts[mod.id] = nextPct;
+                    syncModuleRatioUI(row, mod, nextPct);
+                    saveModuleExamPcts();
+                    updateCalculations();
+                  });
                 });
               } else {
                 const currentVal = grades[mod.id] ?? DEFAULT_GRADE;
                 row.innerHTML = `
-                  <div class="module-top">
-                    <div class="module-info">
-                      <span class="module-code">${mod.code}</span>
-                      <span class="module-name">${mod.name}</span>
+                  <div class="module-main">
+                    <div class="module-identity">
+                      <div class="module-name">${mod.name}</div>
+                      <div class="module-meta-line">
+                        <span class="module-code">${mod.code}</span>
+                        <span class="meta-sep" aria-hidden="true">·</span>
+                        <span class="module-coef tabular">Coef ${mod.coef.toFixed(1)}</span>
+                        <span class="elim-tag">Éliminatoire (&lt; 6)</span>
+                      </div>
                     </div>
-                    <div class="module-badges">
-                      <span class="elim-tag">Note éliminatoire (&lt; 6/20)</span>
-                      <span class="coef-badge">Coef ${mod.coef.toFixed(1)}</span>
+                    <div class="module-grade-zone">
+                      <div class="stepper-group">
+                        <button type="button" class="step-btn" data-step="-0.5" aria-label="Retirer 0,5 point à ${mod.name}">−</button>
+                        <button type="button" class="step-btn" data-step="0.5" aria-label="Ajouter 0,5 point à ${mod.name}">+</button>
+                      </div>
+                      <div class="grade-display-wrap">
+                        <input
+                          type="number"
+                          class="grade-hero-input tabular"
+                          id="mod-num-${mod.id}"
+                          min="0"
+                          max="20"
+                          step="0.25"
+                          value="${currentVal.toFixed(2)}"
+                          aria-label="Note pour ${mod.name}"
+                          data-mod-num="${mod.id}"
+                        />
+                        <span class="grade-denom">/20</span>
+                      </div>
                     </div>
                   </div>
-                  <div class="slider-controls">
+                  <div class="secondary-track-wrap">
+                    <div class="track-ticks" aria-hidden="true">
+                      <span class="track-tick tick-6" data-label="6"></span>
+                      <span class="track-tick tick-10" data-label="10"></span>
+                    </div>
                     <input
                       type="range"
+                      class="ghost-slider"
                       min="0"
                       max="20"
                       step="0.25"
                       value="${currentVal}"
-                      aria-label="Note pour ${mod.name}"
+                      aria-label="Curseur de note pour ${mod.name}"
                       data-mod-range="${mod.id}"
-                    />
-                    <input
-                      type="number"
-                      class="grade-input"
-                      min="0"
-                      max="20"
-                      step="0.25"
-                      value="${currentVal.toFixed(2)}"
-                      aria-label="Saisie numérique pour ${mod.name}"
-                      data-mod-num="${mod.id}"
                     />
                   </div>
                 `;
 
-                bindSliderRow(
-                  row.querySelector(`[data-mod-range="${mod.id}"]`),
-                  row.querySelector(`[data-mod-num="${mod.id}"]`),
-                  mod.id
-                );
+                const rangeInput = row.querySelector(`[data-mod-range="${mod.id}"]`);
+                const numInput = row.querySelector(`[data-mod-num="${mod.id}"]`);
+                bindGradePair(rangeInput, numInput, mod.id);
+
+                row.querySelectorAll("[data-step]").forEach((btn) => {
+                  btn.addEventListener("click", () => {
+                    const delta = parseFloat(btn.dataset.step);
+                    const nextVal = clampGrade((grades[mod.id] ?? DEFAULT_GRADE) + delta);
+                    grades[mod.id] = nextVal;
+                    rangeInput.value = nextVal;
+                    numInput.value = nextVal.toFixed(2);
+                    styleGradeSlider(rangeInput, nextVal);
+                    saveGrades();
+                    updateCalculations();
+                  });
+                });
               }
 
               modList.appendChild(row);
@@ -1481,82 +2746,169 @@
               card.appendChild(details);
             }
 
-            grid.appendChild(card);
+            stack.appendChild(card);
           }
 
-          semSection.appendChild(grid);
+          semSection.appendChild(stack);
           container.appendChild(semSection);
         }
 
+        syncToggleAllTpButton();
         updateCalculations();
+      }
+
+      function bindGradePair(rangeInput, numInput, gradeKey) {
+        const initialVal = grades[gradeKey] ?? DEFAULT_GRADE;
+        styleGradeSlider(rangeInput, initialVal);
+
+        rangeInput.addEventListener("input", (e) => {
+          const v = clampGrade(e.target.value);
+          grades[gradeKey] = v;
+          numInput.value = v.toFixed(2);
+          styleGradeSlider(rangeInput, v);
+          saveGrades();
+          updateCalculations();
+        });
+
+        numInput.addEventListener("focus", () => {
+          numInput.select();
+        });
+
+        numInput.addEventListener("input", (e) => {
+          const raw = e.target.value;
+          if (raw === "") return;
+          const v = clampGrade(raw);
+          grades[gradeKey] = v;
+          rangeInput.value = v;
+          styleGradeSlider(rangeInput, v);
+          saveGrades();
+          updateCalculations();
+        });
+
+        numInput.addEventListener("blur", (e) => {
+          const v = clampGrade(e.target.value);
+          grades[gradeKey] = v;
+          e.target.value = v.toFixed(2);
+          rangeInput.value = v;
+          styleGradeSlider(rangeInput, v);
+          saveGrades();
+          updateCalculations();
+        });
       }
 
       function updateCalculations() {
         const s05Stats = computeSemesterStats(CURRICULUM[0]);
         const s06Stats = computeSemesterStats(CURRICULUM[1]);
-
         const allStatsMap = { S05: s05Stats, S06: s06Stats };
 
-        // Update each rendered UE and module row
+        // Update UEs, modules, and sidebar nav items
         for (const sem of CURRICULUM) {
           const semStats = allStatsMap[sem.id];
 
           const headerAvg = document.getElementById(`header-avg-${sem.id}`);
           const headerEcts = document.getElementById(`header-ects-${sem.id}`);
           if (headerAvg) {
+            const semTone = getToneForGrade(semStats.avg);
             headerAvg.textContent = `Moyenne : ${semStats.avg.toFixed(2)} / 20`;
+            headerAvg.className = `badge ${semTone.key} tabular`;
           }
           if (headerEcts) {
             headerEcts.textContent = `${semStats.earnedEcts} / ${semStats.totalEcts} ECTS`;
-            headerEcts.className = `badge ${semStats.validated ? "green" : "orange"}`;
+            headerEcts.className = `badge ${semStats.validated ? "green" : "orange"} tabular`;
           }
 
           for (const { ue, stats } of semStats.ueResults) {
+            const ueTone = stats.hasEliminatory
+              ? { key: "red", cssVar: "var(--red)" }
+              : getToneForGrade(stats.avg);
+            const uePct = Math.max(0, Math.min(100, (stats.avg / 20) * 100));
+
             const cardEl = document.getElementById(`ue-card-${ue.code}`);
             const avgEl = document.getElementById(`ue-avg-${ue.code}`);
             const statusEl = document.getElementById(`ue-status-${ue.code}`);
+            const barEl = document.getElementById(`ue-bar-${ue.code}`);
 
             if (cardEl && avgEl && statusEl) {
               cardEl.classList.toggle("has-eliminatory", stats.hasEliminatory);
-              avgEl.textContent = `${stats.avg.toFixed(2)} / 20`;
+              avgEl.innerHTML = `${stats.avg.toFixed(2)} <span class="denom">/ 20</span>`;
+              avgEl.className = `ue-avg-display tabular tone-${ueTone.key}`;
 
               if (stats.hasEliminatory) {
-                statusEl.textContent = "Note éliminatoire (< 6/20)";
+                statusEl.textContent = "Éliminatoire (< 6)";
                 statusEl.className = "badge red";
               } else if (stats.avg < 10) {
-                statusEl.textContent = "Bloc non validé (< 10/20)";
+                statusEl.textContent = "Non validé (< 10)";
                 statusEl.className = "badge orange";
               } else {
-                statusEl.textContent = `Bloc validé (+${ue.ects.toFixed(1)} ECTS)`;
+                statusEl.textContent = `Validé (+${ue.ects.toFixed(1)} ECTS)`;
                 statusEl.className = "badge green";
               }
             }
+            if (barEl) {
+              barEl.style.width = `${uePct}%`;
+              barEl.style.backgroundColor = ueTone.cssVar;
+            }
 
+            // Sidebar UE nav item
+            const navDot = document.getElementById(`nav-dot-${ue.code}`);
+            const navAvg = document.getElementById(`nav-avg-${ue.code}`);
+            const navBar = document.getElementById(`nav-bar-${ue.code}`);
+            if (navDot) navDot.style.backgroundColor = ueTone.cssVar;
+            if (navAvg) {
+              navAvg.textContent = stats.avg.toFixed(2);
+              navAvg.className = `ue-nav-avg tabular tone-${ueTone.key}`;
+            }
+            if (navBar) {
+              navBar.style.width = `${uePct}%`;
+              navBar.style.backgroundColor = ueTone.cssVar;
+            }
+
+            // Modules inside UE
             for (const mod of ue.modules) {
               const rowEl = document.getElementById(`mod-row-${mod.id}`);
               const g = getModuleGrade(mod);
+              const modTone = getToneForGrade(g);
+
               if (rowEl) {
                 rowEl.classList.toggle("eliminatory", g < 6);
               }
+
               if (mod.hasTp) {
                 const modAvgEl = document.getElementById(`mod-avg-${mod.id}`);
                 if (modAvgEl) {
-                  modAvgEl.textContent = `${g.toFixed(2)} / 20`;
-                  modAvgEl.className = `mod-avg-badge badge ${getColorForGrade(g).key}`;
+                  modAvgEl.textContent = g.toFixed(2);
+                  modAvgEl.className = `grade-hero-static tabular tone-${modTone.key}`;
+                }
+                const tpBar = document.getElementById(`tp-bar-${mod.id}`);
+                if (tpBar) {
+                  tpBar.style.width = `${Math.max(0, Math.min(100, (g / 20) * 100))}%`;
+                  tpBar.style.backgroundColor = modTone.cssVar;
+                }
+                const summaryText = rowEl ? rowEl.querySelector('[data-role="tp-summary-text"]') : null;
+                if (summaryText) {
+                  const eVal = grades[`${mod.id}_exam`] ?? DEFAULT_GRADE;
+                  const tVal = grades[`${mod.id}_tp`] ?? DEFAULT_GRADE;
+                  const ePct = getModuleExamPct(mod);
+                  summaryText.textContent = `Exam ${formatShortGrade(eVal)} (${ePct}%) · TP ${formatShortGrade(tVal)} (${100 - ePct}%)`;
+                }
+              } else {
+                const modNumEl = document.getElementById(`mod-num-${mod.id}`);
+                if (modNumEl) {
+                  modNumEl.className = `grade-hero-input tabular tone-${modTone.key}`;
                 }
               }
             }
           }
         }
 
-        // Compute active global view metrics
+        // Active global metrics
+        const totalYearCoef = s05Stats.totalCoef + s06Stats.totalCoef;
         const globalAvg =
           activeView === "S05"
             ? s05Stats.avg
             : activeView === "S06"
               ? s06Stats.avg
-              : (s05Stats.avg * s05Stats.totalCoef + s06Stats.avg * s06Stats.totalCoef) /
-                (s05Stats.totalCoef + s06Stats.totalCoef);
+              : (s05Stats.avg * s05Stats.totalCoef + s06Stats.avg * s06Stats.totalCoef) / totalYearCoef;
 
         const activeEarnedEcts =
           activeView === "S05"
@@ -1565,109 +2917,117 @@
               ? s06Stats.earnedEcts
               : s05Stats.earnedEcts + s06Stats.earnedEcts;
 
-        const activeTotalEcts =
-          activeView === "S05" ? 30 : activeView === "S06" ? 30 : 60;
-
+        const activeTotalEcts = activeView === "all" ? 60 : 30;
         const activeValidated = activeEarnedEcts === activeTotalEcts;
 
-        const globalLabel = document.getElementById("globalLabel");
-        globalLabel.textContent =
+        const activeMinGrade =
           activeView === "S05"
-            ? "Moyenne Globale — S1 (S05)"
+            ? s05Stats.minGrade
             : activeView === "S06"
-              ? "Moyenne Globale — S2 (S06)"
-              : "Moyenne Globale — S1 + S2 (S05 + S06)";
+              ? s06Stats.minGrade
+              : Math.min(s05Stats.minGrade, s06Stats.minGrade);
 
-        const globalGradeEl = document.getElementById("globalGrade");
-        globalGradeEl.innerHTML = `${globalAvg.toFixed(2)} <span class="denom">/ 20</span>`;
+        const activeHasElim =
+          activeView === "S05"
+            ? s05Stats.hasAnyEliminatory
+            : activeView === "S06"
+              ? s06Stats.hasAnyEliminatory
+              : s05Stats.hasAnyEliminatory || s06Stats.hasAnyEliminatory;
 
-        const colorInfo = getColorForGrade(globalAvg);
-        const globalCard = document.getElementById("globalCard");
-        globalCard.style.borderColor = colorInfo.hex;
+        const globalTone = activeHasElim && !activeValidated && globalAvg >= 10
+          ? { key: "red", cssVar: "var(--red)" }
+          : getToneForGrade(globalAvg);
 
-        const progressEl = document.getElementById("globalProgress");
-        progressEl.style.width = `${Math.max(0, Math.min(100, (globalAvg / 20) * 100))}%`;
-        progressEl.style.backgroundColor = colorInfo.hex;
+        // Gauge card
+        const gaugePeriodLabel = document.getElementById("gaugePeriodLabel");
+        gaugePeriodLabel.textContent =
+          activeView === "S05"
+            ? "Moyenne — S1 (S05)"
+            : activeView === "S06"
+              ? "Moyenne — S2 (S06)"
+              : "Moyenne — Année complète";
+
+        const gaugeValEl = document.getElementById("gaugeValue");
+        gaugeValEl.textContent = globalAvg.toFixed(2);
+        gaugeValEl.className = `gauge-value tabular tone-${globalTone.key}`;
+
+        const ratio = Math.max(0, Math.min(1, globalAvg / 20));
+        gaugeProgressEl.style.strokeDashoffset = String(GAUGE_CIRCUMFERENCE * (1 - ratio));
+        gaugeProgressEl.style.stroke = globalTone.cssVar;
 
         const statusBadge = document.getElementById("globalStatusBadge");
         if (activeValidated) {
           statusBadge.textContent = activeView === "all" ? "Année validée" : "Semestre validé";
           statusBadge.className = "badge green";
         } else {
-          statusBadge.textContent = activeView === "all" ? "Ajournement / Rattrapage" : "Semestre ajourné";
+          statusBadge.textContent = activeView === "all" ? "Ajournement" : "Semestre ajourné";
           statusBadge.className = "badge red";
         }
 
-        // Adapt sticky cards layout to single-semester vs full-year mode
-        const summaryInner = document.getElementById("summaryInner");
-        const s05Card = document.getElementById("s05Card");
-        const s06Card = document.getElementById("s06Card");
-        const blocksCard = document.getElementById("blocksCard");
+        const delta = globalAvg - 10;
+        const deltaPill = document.getElementById("deltaPill");
+        deltaPill.textContent = `${delta >= 0 ? "+" : ""}${delta.toFixed(2)} pt`;
 
-        // ECTS card
-        document.getElementById("ectsValue").textContent = `${activeEarnedEcts} / ${activeTotalEcts}`;
-        const ectsBadge = document.getElementById("ectsBadge");
-        ectsBadge.textContent = activeValidated ? "100% acquis" : "Incomplet";
-        ectsBadge.className = `badge ${activeValidated ? "green" : "orange"}`;
+        // Mobile slim sticky bar
+        const mobileAvg = document.getElementById("mobileAvg");
+        const mobileEcts = document.getElementById("mobileEcts");
+        if (mobileAvg) {
+          mobileAvg.textContent = `${globalAvg.toFixed(2)} / 20`;
+          mobileAvg.className = `mobile-avg tabular tone-${globalTone.key}`;
+        }
+        if (mobileEcts) {
+          mobileEcts.textContent = `${activeEarnedEcts}/${activeTotalEcts} ECTS`;
+          mobileEcts.className = `badge ${activeValidated ? "green" : "orange"} tabular`;
+        }
 
+        // KPI strip
+        document.getElementById("ectsValue").textContent = String(activeEarnedEcts);
+        document.getElementById("ectsTotal").textContent = String(activeTotalEcts);
+        const ectsBarFill = document.getElementById("ectsBarFill");
+        ectsBarFill.style.width = `${(activeEarnedEcts / activeTotalEcts) * 100}%`;
+        ectsBarFill.style.backgroundColor = activeValidated ? "var(--green)" : "var(--orange)";
+
+        const ectsSub = document.getElementById("ectsSub");
         if (activeView === "all") {
-          summaryInner.classList.remove("single-semester");
-          s05Card.style.display = "";
-          s06Card.style.display = "";
-          blocksCard.style.display = "none";
-
-          document.getElementById("ectsSub").textContent =
-            `S1 (S05) : ${s05Stats.earnedEcts}/30 ECTS • S2 (S06) : ${s06Stats.earnedEcts}/30 ECTS`;
-
-          // S05 card
-          document.getElementById("s05AvgValue").textContent = `${s05Stats.avg.toFixed(2)} / 20`;
-          const s05Badge = document.getElementById("s05Badge");
-          s05Badge.textContent = s05Stats.validated ? "Validé" : "Ajourné";
-          s05Badge.className = `badge ${s05Stats.validated ? "green" : "red"}`;
-          document.getElementById("s05Sub").textContent =
-            `${s05Stats.validatedUes}/${s05Stats.totalUes} blocs validés • ${s05Stats.earnedEcts}/30 ECTS`;
-
-          // S06 card
-          document.getElementById("s06AvgValue").textContent = `${s06Stats.avg.toFixed(2)} / 20`;
-          const s06Badge = document.getElementById("s06Badge");
-          s06Badge.textContent = s06Stats.validated ? "Validé" : "Ajourné";
-          s06Badge.className = `badge ${s06Stats.validated ? "green" : "red"}`;
-          document.getElementById("s06Sub").textContent =
-            `${s06Stats.validatedUes}/${s06Stats.totalUes} blocs validés • ${s06Stats.earnedEcts}/30 ECTS`;
+          ectsSub.textContent = `S1 ${s05Stats.earnedEcts}/30 · S2 ${s06Stats.earnedEcts}/30`;
         } else {
-          const semStats = activeView === "S05" ? s05Stats : s06Stats;
-          const semLabel = activeView === "S05" ? "S1 (S05)" : "S2 (S06)";
+          const st = activeView === "S05" ? s05Stats : s06Stats;
+          ectsSub.textContent = `${st.validatedUes}/${st.totalUes} blocs validés`;
+        }
 
-          summaryInner.classList.add("single-semester");
-          s05Card.style.display = "none";
-          s06Card.style.display = "none";
-          blocksCard.style.display = "";
+        const minTone = getToneForGrade(activeMinGrade);
+        const minGradeValEl = document.getElementById("minGradeValue");
+        minGradeValEl.textContent = activeMinGrade.toFixed(2);
+        minGradeValEl.className = activeHasElim ? "tone-red" : "";
+        const minGradeBarFill = document.getElementById("minGradeBarFill");
+        minGradeBarFill.style.width = `${(activeMinGrade / 20) * 100}%`;
+        minGradeBarFill.style.backgroundColor = minTone.cssVar;
+        const minGradeSub = document.getElementById("minGradeSub");
+        if (activeHasElim) {
+          minGradeSub.textContent = "Note < 6 détectée";
+          minGradeSub.className = "kpi-sub tone-red";
+        } else {
+          minGradeSub.textContent = "Aucune < 6";
+          minGradeSub.className = "kpi-sub tone-green";
+        }
 
-          document.getElementById("ectsSub").textContent =
-            `${semLabel} : ${semStats.earnedEcts}/30 ECTS`;
-
-          document.getElementById("blocksLabel").textContent = `Blocs validés — ${semLabel}`;
-          document.getElementById("blocksValue").textContent =
-            `${semStats.validatedUes} / ${semStats.totalUes} blocs`;
-          const blocksBadge = document.getElementById("blocksBadge");
-          if (semStats.hasAnyEliminatory) {
-            blocksBadge.textContent = "Note < 6 détectée";
-            blocksBadge.className = "badge red";
-          } else {
-            blocksBadge.textContent = "Aucune éliminatoire";
-            blocksBadge.className = "badge green";
-          }
-          document.getElementById("blocksSub").textContent =
-            `Note min : ${semStats.minGrade.toFixed(2)} / 20`;
+        // Semester mini pills (shown in all mode)
+        const semPillsSection = document.getElementById("semPillsSection");
+        semPillsSection.style.display = activeView === "all" ? "" : "none";
+        if (activeView === "all") {
+          const s05Dot = document.getElementById("s05Dot");
+          const s06Dot = document.getElementById("s06Dot");
+          s05Dot.style.backgroundColor = s05Stats.validated ? "var(--green)" : "var(--red)";
+          s06Dot.style.backgroundColor = s06Stats.validated ? "var(--green)" : "var(--red)";
+          document.getElementById("s05AvgValue").textContent = s05Stats.avg.toFixed(2);
+          document.getElementById("s05Sub").textContent = `${s05Stats.validatedUes}/${s05Stats.totalUes} blocs · ${s05Stats.earnedEcts} ECTS`;
+          document.getElementById("s06AvgValue").textContent = s06Stats.avg.toFixed(2);
+          document.getElementById("s06Sub").textContent = `${s06Stats.validatedUes}/${s06Stats.totalUes} blocs · ${s06Stats.earnedEcts} ECTS`;
         }
       }
 
       function setAllVisibleGrades(val) {
-        const targetSemesters = activeView === "all"
-          ? CURRICULUM
-          : CURRICULUM.filter((s) => s.id === activeView);
-
-        for (const sem of targetSemesters) {
+        for (const sem of getVisibleSemesters()) {
           for (const ue of sem.ues) {
             for (const mod of ue.modules) {
               if (mod.hasTp) {
@@ -1688,72 +3048,69 @@
         activeView = nextView;
         saveActiveView(nextView);
 
-        document.querySelectorAll(".tab-btn").forEach((btn) => {
+        document.querySelectorAll(".seg-btn[data-view]").forEach((btn) => {
           const isActive = btn.dataset.view === nextView;
           btn.classList.toggle("active", isActive);
           btn.setAttribute("aria-selected", isActive ? "true" : "false");
         });
 
-        const indicator = document.getElementById("toolbarViewIndicator");
-        if (indicator) {
-          indicator.textContent =
+        const titleEl = document.getElementById("workspaceTitle");
+        if (titleEl) {
+          titleEl.textContent =
             nextView === "S05"
-              ? "Affichage : S1 (S05) — 30 ECTS"
+              ? "Semestre 1 (S05) — 30 ECTS"
               : nextView === "S06"
-                ? "Affichage : S2 (S06) — 30 ECTS"
-                : "Affichage : S1 + S2 — 60 ECTS";
+                ? "Semestre 2 (S06) — 30 ECTS"
+                : "Année complète — S05 & S06";
+        }
+
+        const navTitle = document.getElementById("ueNavTitle");
+        if (navTitle) {
+          navTitle.textContent = nextView === "all" ? "Blocs (S05 & S06)" : `Blocs (${nextView})`;
         }
 
         renderCurriculum();
       }
 
-      // Tabs events
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
+      // Period switcher tabs (sidebar + mobile bar)
+      document.querySelectorAll(".seg-btn[data-view]").forEach((btn) => {
         btn.addEventListener("click", () => {
           setActiveView(btn.dataset.view);
         });
       });
 
-      // Clickable semester cards in S1+S2 mode
-      [
-        { id: "s05Card", view: "S05" },
-        { id: "s06Card", view: "S06" }
-      ].forEach(({ id, view }) => {
-        const card = document.getElementById(id);
-        if (!card) return;
-        card.addEventListener("click", () => setActiveView(view));
-        card.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setActiveView(view);
-          }
-        });
+      // Clickable semester pills in sidebar
+      document.getElementById("s05Pill").addEventListener("click", () => setActiveView("S05"));
+      document.getElementById("s06Pill").addEventListener("click", () => setActiveView("S06"));
+
+      // Toggle all Exam/TP drawers button
+      document.getElementById("btnToggleAllTp").addEventListener("click", () => {
+        const visibleTp = getVisibleTpModules();
+        const allOpen = visibleTp.every((m) => expandedTpModules.has(m.id));
+        const nextOpen = !allOpen;
+        for (const mod of visibleTp) {
+          setTpDrawerOpen(mod.id, nextOpen);
+        }
       });
 
-      function styleRatioSlider(sliderEl, pct) {
-        if (!sliderEl) return;
-        sliderEl.style.setProperty("--thumb-color", "#29ABE2");
-        sliderEl.style.background = `linear-gradient(to right, #29ABE2 0%, #29ABE2 ${pct}%, #F59E0B ${pct}%, #F59E0B 100%)`;
-      }
-
-      function syncModuleRatioUI(rowEl, pct) {
-        if (!rowEl) return;
-        const tpPct = 100 - pct;
-        const examLabel = rowEl.querySelector('[data-role="exam-label"]');
-        const tpLabel = rowEl.querySelector('[data-role="tp-label"]');
-        const ratioTpTag = rowEl.querySelector('[data-role="mod-ratio-tp"]');
-        const ratioExamTag = rowEl.querySelector('[data-role="mod-ratio-exam"]');
-        const ratioSliderEl = rowEl.querySelector('[data-mod-ratio]');
-
-        if (examLabel) examLabel.textContent = `Examen (${pct}%)`;
-        if (tpLabel) tpLabel.textContent = `TP (${tpPct}%)`;
-        if (ratioTpTag) ratioTpTag.textContent = `TP ${tpPct}%`;
-        if (ratioExamTag) ratioExamTag.textContent = `Exam ${pct}%`;
-        if (ratioSliderEl) {
-          ratioSliderEl.value = pct;
-          styleRatioSlider(ratioSliderEl, pct);
+      // Theme toggle (instant switch with zero mid-transition artifacts)
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const root = document.documentElement;
+        const current = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        const next = current === "dark" ? "light" : "dark";
+        root.classList.add("theme-switching");
+        root.setAttribute("data-theme", next);
+        // Force style recalculation before re-enabling transitions
+        void root.offsetWidth;
+        requestAnimationFrame(() => {
+          root.classList.remove("theme-switching");
+        });
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, next);
+        } catch (err) {
+          console.warn("Impossible de sauvegarder le thème :", err);
         }
-      }
+      });
 
       // Quick actions
       document.getElementById("btnSet10").addEventListener("click", () => setAllVisibleGrades(10));
@@ -1761,7 +3118,7 @@
       document.getElementById("btnSet15").addEventListener("click", () => setAllVisibleGrades(15));
       document.getElementById("btnReset").addEventListener("click", () => setAllVisibleGrades(DEFAULT_GRADE));
 
-      // Initial render with restored view & ratios
+      // Initial render
       setActiveView(activeView);
     })();
   </script>
